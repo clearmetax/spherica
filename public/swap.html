@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Swap with Spherica</title><link rel="stylesheet" href="/lab.css"></head>
+<body><header><a class="brand" href="/">Spherica</a><nav><a href="/">Radius</a><a href="/swap">Swap</a><a href="/vaults">Vaults</a><a href="/lab">Lab</a></nav></header>
+<main><div class="intro"><h1>Swap, and see who you are trusting</h1><p>Jupiter finds the route. Spherica reads the transaction and shows who could change it before your wallet signs.</p></div>
+<form id="swap"><div class="grid"><label>You pay<input id="amount" inputmode="decimal" autocomplete="off" required placeholder="0.0"></label><label>From<input id="from" autocomplete="off" required value="SOL"></label><label>To<input id="to" autocomplete="off" required value="USDC"></label><label>Most the price may slip<select id="slip"><option value="10">0.1%</option><option value="50" selected>0.5%</option><option value="100">1%</option><option value="300">3%</option></select></label></div>
+<div id="picks"></div><button class="main">See the swap</button><p class="status" role="status"></p></form><section id="review" hidden></section></main>
+<script type="module" src="/swap.js"></script></body></html>

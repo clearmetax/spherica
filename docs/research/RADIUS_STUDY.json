@@ -1,0 +1,261 @@
+{
+  "measuredAt": "2026-12-28T19:30:24.981Z",
+  "network": "solana-mainnet",
+  "stateSlot": 487110769,
+  "blocks": [
+    {
+      "slot": 487110586,
+      "blockTime": 1798485658,
+      "eligible": 56,
+      "sampled": 56
+    },
+    {
+      "slot": 487070574,
+      "blockTime": 1798476985,
+      "eligible": 67,
+      "sampled": 60
+    },
+    {
+      "slot": 487030561,
+      "blockTime": 1798468337,
+      "eligible": 59,
+      "sampled": 59
+    },
+    {
+      "slot": 486990548,
+      "blockTime": 1798459664,
+      "eligible": 76,
+      "sampled": 60
+    },
+    {
+      "slot": 486950535,
+      "blockTime": 1798451003,
+      "eligible": 70,
+      "sampled": 60
+    },
+    {
+      "slot": 486910522,
+      "blockTime": 1798442340,
+      "eligible": 84,
+      "sampled": 60
+    },
+    {
+      "slot": 486870510,
+      "blockTime": 1798433693,
+      "eligible": 75,
+      "sampled": 60
+    },
+    {
+      "slot": 486830497,
+      "blockTime": 1798425031,
+      "eligible": 74,
+      "sampled": 60
+    },
+    {
+      "slot": 486790484,
+      "blockTime": 1798416375,
+      "eligible": 54,
+      "sampled": 54
+    },
+    {
+      "slot": 486750471,
+      "blockTime": 1798407725,
+      "eligible": 56,
+      "sampled": 56
+    }
+  ],
+  "transactions": 585,
+  "method": "Successful token-moving transactions, at most one per fee payer per block, evenly strided. Account state read once at study time, not at each block.",
+  "radius": {
+    "median": 2,
+    "p90": 4,
+    "max": 10,
+    "distribution": {
+      "0": 2,
+      "1": 60,
+      "2": 285,
+      "3": 146,
+      "4": 34,
+      "5": 15,
+      "6": 20,
+      "7": 13,
+      "8": 4,
+      "9": 3,
+      "10": 3
+    }
+  },
+  "codeRadius": {
+    "median": 2,
+    "p90": 4,
+    "max": 8,
+    "distribution": {
+      "0": 24,
+      "1": 73,
+      "2": 334,
+      "3": 91,
+      "4": 22,
+      "5": 19,
+      "6": 16,
+      "7": 3,
+      "8": 3
+    }
+  },
+  "percentOfTransactions": {
+    "zeroRadius": 0.3,
+    "oneSignatureCanReplaceCode": 24.4,
+    "someCodeHolderUnresolved": 0.9,
+    "codeChangedWithin1Day": 2.6,
+    "codeChangedWithin7Days": 28.4,
+    "codeChangedWithin30Days": 81,
+    "undatedCode": 0.2
+  },
+  "newestCodeDaysMedian": 24.049712384260364,
+  "sealItems": {
+    "median": 4,
+    "p90": 6,
+    "max": 14
+  },
+  "distinctUpgradeablePrograms": 113,
+  "topPrograms": [
+    {
+      "name": "Token-2022",
+      "seen": 446,
+      "ageDays": 66.16,
+      "holder": "multisig",
+      "signatures": 4
+    },
+    {
+      "name": "PumpSwap",
+      "seen": 264,
+      "ageDays": 24.05,
+      "holder": "multisig",
+      "signatures": 3
+    },
+    {
+      "name": "Pump Fees",
+      "seen": 228,
+      "ageDays": 38,
+      "holder": "multisig",
+      "signatures": 3
+    },
+    {
+      "name": "Pump",
+      "seen": 81,
+      "ageDays": 24.05,
+      "holder": "multisig",
+      "signatures": 3
+    },
+    {
+      "name": "Raydium CLMM",
+      "seen": 64,
+      "ageDays": 67.54,
+      "holder": "multisig",
+      "signatures": 3
+    },
+    {
+      "name": "Jupiter",
+      "seen": 62,
+      "ageDays": 7.15,
+      "holder": "multisig",
+      "signatures": 4
+    },
+    {
+      "name": "dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n",
+      "seen": 41,
+      "ageDays": 10.68,
+      "holder": "multisig",
+      "signatures": 4
+    },
+    {
+      "name": "Meteora DAMM v2",
+      "seen": 34,
+      "ageDays": 5.68,
+      "holder": "multisig",
+      "signatures": 4
+    },
+    {
+      "name": "Meteora DLMM",
+      "seen": 30,
+      "ageDays": 5.68,
+      "holder": "multisig",
+      "signatures": 4
+    },
+    {
+      "name": "Orca Whirlpools",
+      "seen": 29,
+      "ageDays": 74.5,
+      "holder": "multisig",
+      "signatures": 5
+    },
+    {
+      "name": "BiSoNHVpsVZW2F7rx2eQ59yQwKxzU5NvBcmKshCSUypi",
+      "seen": 28,
+      "ageDays": 5.15,
+      "holder": "key",
+      "signatures": 1
+    },
+    {
+      "name": "DF1ow4tspfHX9JwWJsAb9epbkA8hmpSEAtxXy1V27QBH",
+      "seen": 21,
+      "ageDays": 5.97,
+      "holder": "multisig",
+      "signatures": 2
+    },
+    {
+      "name": "SCoRcH8c2dpjvcJD6FiPbCSQyQgu3PcUAWj2Xxx3mqn",
+      "seen": 19,
+      "ageDays": 56.37,
+      "holder": "key",
+      "signatures": 1
+    },
+    {
+      "name": "ojh19ojaKduoJZuaJADhcVGp4xt1TcdAvZmpVsCorch",
+      "seen": 19,
+      "ageDays": 11.23,
+      "holder": "key",
+      "signatures": 1
+    },
+    {
+      "name": "Raydium AMM",
+      "seen": 18,
+      "ageDays": 109.73,
+      "holder": "multisig",
+      "signatures": 3
+    },
+    {
+      "name": "6Vo3245eszAb5wuqEMw8mGdbfRUdKbHhDHP5LcaGuTAB",
+      "seen": 16,
+      "ageDays": 5.21,
+      "holder": "multisig",
+      "signatures": 3
+    },
+    {
+      "name": "FLASHX8DrLbgeR8FcfNV1F5krxYcYMUdBkrP1EPBtxB9",
+      "seen": 14,
+      "ageDays": 23.87,
+      "holder": "key",
+      "signatures": 1
+    },
+    {
+      "name": "BJpmo5NJgDG8MxFaGvmPEwpMeeCEfKb6DidxyZ22nXWS",
+      "seen": 12,
+      "ageDays": 38.59,
+      "holder": "key",
+      "signatures": 1
+    },
+    {
+      "name": "MAyhSmzXzV1pTf7LsNkrNwkWKTo4ougAJ1PPg47MD4e",
+      "seen": 11,
+      "ageDays": 5.21,
+      "holder": "multisig",
+      "signatures": 3
+    },
+    {
+      "name": "MNFSTqtC93rEfYHB6hF82sKdZpUDFWkViLByLd1k1Ms",
+      "seen": 11,
+      "ageDays": 19.1,
+      "holder": "multisig",
+      "signatures": 4
+    }
+  ]
+}

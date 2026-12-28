@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spherica: who can change this transaction?</title>
+<meta name="description" content="Paste a Solana transaction. See everyone who can change what it does after you sign it, then hold it to what you read.">
+<link rel="preload" href="/familjen.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><a class="brand" href="/">Spherica</a><nav><a href="/">Radius</a><a href="/swap">Swap</a><a href="/vaults">Vaults</a><a href="/lab">Lab</a></nav></header>
+<main>
+  <section class="read">
+    <h1 id="headline">Who can change this transaction after you sign it?</h1>
+    <p id="lede" class="lede">A Solana transaction names every program it can run. Most of those programs can be replaced by someone. Paste one to see who.</p>
+    <form id="form">
+      <label for="input">Transaction, signature, program, token, or Squads multisig</label>
+      <textarea id="input" rows="3" spellcheck="false" autocomplete="off" placeholder="Base64 transaction, or any address or signature"></textarea>
+      <div class="row"><button class="main" id="go">Read it</button><button type="button" id="example">Use a recent Jupiter swap</button><label class="file">Open a passport<input type="file" id="open" accept="application/json,.json"></label></div>
+    </form>
+    <p id="status" role="status"></p>
+    <div id="actions" hidden>
+      <div class="row"><button class="main" id="again">Check it still holds</button><button type="button" id="watch">Watch it for me</button><button type="button" id="save">Save a signed passport</button></div>
+      <p id="nohold" class="hint" hidden></p>
+      <div id="sendbox" hidden><button type="button" id="send">Sign and send with my wallet</button></div>
+      <form id="guard" hidden>
+        <label for="deadline">Hold it for</label>
+        <div class="row"><select id="deadline"><option value="60">1 minute</option><option value="600">10 minutes</option><option value="86400">1 day</option><option value="604800">7 days</option><option value="1209600">14 days</option><option value="2592000">30 days</option></select><button>Build held transaction</button></div>
+        <textarea id="held" rows="3" readonly hidden aria-label="Held transaction, base64, unsigned"></textarea>
+      </form>
+    </div>
+  </section>
+  <figure class="globe"><svg id="globe" viewBox="0 0 720 720" role="img" aria-labelledby="cap"></svg><figcaption id="cap">Your transaction is the centre. Each dot is a party that can change it. The closer the dot, the fewer signatures it takes.</figcaption></figure>
+  <section id="team" hidden><h2>Waiting for signatures</h2><p id="teaminfo"></p><ol id="waiting"></ol></section>
+  <section id="inside" hidden><h2>What the vault would run</h2><ol id="proposals"></ol></section>
+  <section id="parties" hidden><h2>Who they are</h2><ol id="list"></ol></section>
+  <section id="rest" hidden><h2>What nobody can change</h2><p id="fixed"></p><h2>What this does not tell you</h2><ul id="limits"></ul></section>
+  <section id="watching" hidden><h2>What you are watching</h2><p id="watchinfo"></p><ol id="watches"></ol><form id="account"><label for="accountkey">Watch any account for changes</label><input id="accountkey" required placeholder="Address"><div class="row"><button>Watch it</button></div></form><div class="row"><button type="button" id="watchnow">Check all now</button></div></section>
+</main>
+<script type="module" src="/app.js"></script></body></html>

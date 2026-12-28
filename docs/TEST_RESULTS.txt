@@ -1,0 +1,150 @@
+v0.8.0, 2026-12-28
+
+== Node
+✔ full mainnet genesis hash is 32 bytes (0.7929ms)
+✔ local agent persists and detects tampering; denies spending (10.1013ms)
+✔ no group of people can take more out of a vault than they put in, whatever order they act in (16.0246ms)
+✔ the first-depositor trick loses money (0.1544ms)
+✔ random and cut-off bytes never crash a decoder in an unexpected way (2014.1728ms)
+✔ a public site keeps the owner’s things private and slows down heavy visitors (157.7556ms)
+✔ base58 validates public key (0.8398ms)
+✔ byte validation and entropy (0.8227ms)
+✔ suffix cache predicts recurring next byte (0.8948ms)
+✔ economics exact arithmetic (0.1975ms)
+✔ local HTTP integration (61.5869ms)
+✔ PDA determinism, off-curve, identity binding (11.2997ms)
+✔ kernel wire sizes and transition domain separation (8.1716ms)
+✔ decode exact state and build unsigned legacy transaction (1.2872ms)
+✔ decision replay with original input and rejection of altered input (9.141ms)
+✔ HTTP kernel instruction endpoint (60.1142ms)
+✔ reference semantics reject replay, pause, wrong identity and sequence overflow (15.5403ms)
+✔ paid access: asks, checks, works, then charges, and never charges twice or for a failure (39.1963ms)
+✔ passports are signed, tamper evident, and keep one identity (9.6236ms)
+✔ agents evolve only on better evidence, and both sides record shared work (748.9782ms)
+✔ vault arithmetic favours the vault (0.5176ms)
+✔ the server serves every page and refuses odd paths (15.2251ms)
+✔ no page uses the same id twice, and scripts only ask for ids that exist (2.0493ms)
+✔ real legacy, v0 and v1 transactions survive a decode and encode byte for byte (7.6881ms)
+✔ adding a hold leaves every original instruction pointing at the same accounts (4.5943ms)
+✔ token rules ignore supply and withheld fees but notice authorities and fee changes (0.6889ms)
+✔ hold instruction layout (0.5403ms)
+✔ vault derivation matches the live Kamino multisig (6.2448ms)
+✔ reading, rechecking and guarding against a scripted ledger (8.473ms)
+✔ server refuses unknown hosts and cross-origin posts, and serves both pages (33.9192ms)
+✔ geodesic is unit length and follows tangent (1.4158ms)
+✔ training changes weights, preserves sphere and reduces repeated target loss (14.1442ms)
+✔ benchmark has held-out samples and all baselines (26.3532ms)
+✔ worker training persists checkpoint and inference verifies commitment (63.6734ms)
+✔ HTTP training, inference and agent decision bind actual checkpoint (106.9752ms)
+✔ a real proposal message survives a round trip and equals what Squads stored (2.5825ms)
+✔ a vote is read through to what the vault will run (82.1771ms)
+✔ unknown Squads instructions are reported, not skipped (3.4695ms)
+✔ a hold goes first inside a new proposal and leaves the rest alone (8.4419ms)
+✔ a hold on a vote is refused (5.0136ms)
+✔ watch reports a change once, records failures as failures, and spots new proposals and weaker rules (319.7877ms)
+✔ MCP: handshake, tool list and errors (0.5204ms)
+✔ the alert webhook posts Slack and Discord fields, and a refusal is an error (44.3909ms)
+✔ Squads v3 votes are read through to what they run (6.8421ms)
+✔ DAO votes are read through to what they run (100.5371ms)
+✔ a vote whose proposal is gone never looks safe (1.3573ms)
+✔ unknown v3 instructions are reported and holds on votes are refused (2.9805ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2266.5893
+
+== Kernel and Hold
+ok 1 - kernel initializes at the address the client derives, even when prefunded  # 8036 CU
+ok 2 - kernel refuses a second initialize
+ok 3 - evidence: validator state equals the JavaScript reference  # 2387 CU
+ok 4 - kernel rejects a stale sequence and root
+ok 5 - paused agent records nothing
+ok 6 - resume and evolve match the reference
+ok 7 - another signer cannot write to the agent
+ok 8 - guarded legacy transaction lands when nothing moved  # +110 bytes, 3447 CU total
+ok 9 - guarded v0 transaction lands when nothing moved  # +110 bytes, 3447 CU total
+ok 10 - guarded v1 transaction lands when nothing moved  # +111 bytes, 3447 CU total
+ok 11 - recheck names the program that was upgraded
+ok 12 - after an upgrade the guarded transaction fails and changes nothing  # 3445 CU
+ok 13 - the same transaction without a hold still executes against the new code
+ok 14 - stale evidence cannot be sealed into a new guard
+ok 15 - a passed deadline fails with its own error
+ok 16 - an account of the wrong kind is refused
+ok 17 - malformed instructions are refused
+ok 18 - client and program agree on real PYUSD (Token-2022) and USDC mints  # 3258 CU for 3 items
+ok 19 - a signed transaction on a durable nonce is dead after its hold deadline
+ok 20 - a changed freeze authority breaks the hold
+# hold alone, one item: 1060 CU, 293 byte transaction
+20 chain checks passed on 4.4.2
+
+== Squads
+ok 1 - the real Squads program creates a 2-of-3 multisig
+ok 2 - a proposal without a hold executes through the vault
+ok 3 - a proposal with a hold inside executes when nothing moved  # +111 bytes, 31885 CU to execute
+ok 4 - reading a vote shows the program the vault will run, and who can replace it
+ok 5 - the multisig lists the waiting proposal, and reading it by address agrees
+ok 6 - a hold is refused on a vote, where it would protect nothing
+ok 7 - a proposal held by the app itself lands, passes the vote and runs  # +111 bytes
+ok 8 - approved, then upgraded: the held proposal fails and changes nothing  # 23715 CU
+ok 9 - trying again does not help
+ok 10 - the same proposal without a hold runs the replaced code
+ok 11 - an approved proposal is dead after its deadline
+ok 12 - whoever executes cannot swap what the hold looks at  # Squads refuses with error 6014
+ok 13 - a proposal uploaded in pieces is read from the upload
+ok 14 - a vote on a batch shows everything the batch would run
+# a hold in this proposal covers at most 18 programs without lookup tables: 1213 bytes to create, 1003 to execute
+14 Squads checks passed on 4.4.2
+
+== Platform
+ok 1 - vault balances equal the JavaScript arithmetic to the last unit, and value per share never falls  # 7 operations
+ok 2 - a worse price than the limit, or dust, is refused
+ok 3 - nobody can redeem someone else’s shares, or more than they hold
+ok 4 - swapped vault, reserve or token program accounts are refused
+ok 5 - a vault cannot be created twice or with a fee above 10%
+ok 6 - Token-2022 tokens are refused by the program and the app
+ok 7 - sending money to a vault’s addresses first cannot block it
+ok 8 - backing follows a vault inside a vault down to SOL  # 1.000000000 then 1.056705867
+ok 9 - a wallet that returns a different transaction is refused, and so is a missing signature
+ok 10 - steps a wallet adds are shown before anything is sent
+ok 11 - a vault deposit with a hold goes through the whole path
+ok 12 - an agent’s journal is created and recorded on chain, twice
+ok 13 - a change on chain is noticed over the live connection  # 1808 ms including landing
+13 platform checks passed on 4.4.2
+
+== Devnet
+ok - vault deposit with a hold (radius 1)
+     https://explorer.solana.com/tx/Ycwh8LjYFjCRLdZ5vuZT5sv51mjEHy5hutct8VyU8VFPUSWg9cjoAhR3BWhYoXrY3hZE2nPZNBZbGFJETQQ2kqX?cluster=devnet
+ok - vault redemption
+     https://explorer.solana.com/tx/5mTfKofmCEMPhMf3oAxgPvqHnRkHgypLQ5rBSoe7DouDTQYifUEF9F4mTNr3chnG3xqipvYveusNB9BgncTQhYLi?cluster=devnet
+ok - a deposit whose hold ran out is refused
+ok - agent journal: create
+     https://explorer.solana.com/tx/2xU92GD44vsNFvoAfE3sx3qGBFDDZDwq74er8bKRLocsjxoJxwsnEHFF3vtvyRaYsYpHxgwu3MBvnxiWNAtmBSCU?cluster=devnet
+ok - agent journal: record
+     https://explorer.solana.com/tx/5GEEg33F61dFuFRpyPPw5TWp1SYoYZfNLwmoDzF9m5ZcuUNY7YzQmWCVq5Yxyxy1CiiDp7WCaQW9BX9du6UwqYRv?cluster=devnet
+All devnet checks passed
+
+== Lean
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+== AgentPolicy.lean
+'rejectsUnauthorized' depends on axioms: [propext]
+'rejectsPaused' depends on axioms: [propext]
+'acceptsCurrent' depends on axioms: [propext, Classical.choice, Quot.sound]
+== Economics.lean
+'burn_cross_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'nav_condition' depends on axioms: [propext, Classical.choice, Quot.sound]
+== Hold.lean
+'Spherica.Hold.accepted_means_unchanged' depends on axioms: [propext]
+'Spherica.Hold.refused_after_deadline' depends on axioms: [propext]
+'Spherica.Hold.refused_if_moved' depends on axioms: [propext]
+'Spherica.Hold.accepted_if_unchanged' depends on axioms: [propext]
+'Spherica.Hold.same_slot_same_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+== Vault.lean
+'Spherica.Vault.deposit_never_dilutes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spherica.Vault.redeem_never_dilutes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spherica.Vault.income_never_dilutes' does not depend on any axioms
+'Spherica.Vault.burn_never_dilutes' does not depend on any axioms
+All proofs checked

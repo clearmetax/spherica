@@ -1,0 +1,109 @@
+import http from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {base58, bytes, fingerprint, predict, economics} from './core.mjs';
+import {address, safeError} from './lib/util.mjs';
+import {status, checked, practice, network, cfg, finalized} from './lib/rpc.mjs';
+import {readTransaction, readAddress, recheck, guard, resolveHolder, openProposals} from './lib/radius.mjs';
+import {WatchStore, webhook} from './lib/watch.mjs';
+import {Stream} from './lib/stream.mjs';
+import {Issuer, verifyPassport} from './lib/passport.mjs';
+import {submit, outcome} from './lib/send.mjs';
+import {findTokens, swapTransaction} from './lib/jupiter.mjs';
+import {readVault, vaultPosition, vaultTransaction} from './lib/vault.mjs';
+import {trialRun} from './lib/trial.mjs';
+import {backing} from './lib/backing.mjs';
+import {upgrades} from './lib/atlas.mjs';
+import {Paywall} from './lib/pay.mjs';
+import {unsigned} from './lib/build.mjs';
+import {replay} from './lib/evidence.mjs';
+import {instruction, inspectKernel, prepareKernel, localIdentity, derive, decodeState} from './lib/kernel.mjs';
+import {many} from './lib/squads.mjs';
+import {collectCorpus} from './lib/corpus.mjs';
+import {train, predictModel} from './lib/model-store.mjs';
+import {AgentStore} from './lib/agent.mjs';
+import {analyzeAccount, analyzeTransaction, asset, portfolio, reserveAudit, history, simulate, featureStatus, captureTransaction} from './lib/solana.mjs';
+
+const env = process.env, data = (name, own) => own || fileURLToPath(new URL(`./data/${name}`, import.meta.url));
+const models = () => data('models/', env.SPHERICA_MODEL_DIR), agents = () => new AgentStore(data('agents/', env.SPHERICA_DATA_DIR), models());
+const issuer = new Issuer(data('identity.pem', env.SPHERICA_IDENTITY_FILE));
+const watch = new WatchStore(data('watch/', env.SPHERICA_WATCH_DIR), checked, env.SPHERICA_ALERT_WEBHOOK ? webhook(env.SPHERICA_ALERT_WEBHOOK) : undefined), watchEvery = Math.max(60, Number(env.SPHERICA_WATCH_SECONDS) || 300);
+const stream = new Stream(env.SOLANA_WS_URL || cfg.account.replace(/^http/, 'ws'), finalized.commitment, () => watch.checkAll().catch(e => console.error('Watch: ' + safeError(e))));
+const follow = r => { stream.set(watch.addresses()); return r; };
+const paywall = env.SPHERICA_PAY_TO ? new Paywall({payTo: env.SPHERICA_PAY_TO, price: env.SPHERICA_PRICE || undefined, network: env.SPHERICA_PAY_NETWORK || undefined, facilitator: env.SPHERICA_FACILITATOR || undefined}) : null;
+
+// Public mode is for hosting where strangers can visit. Nothing one visitor does may touch the owner's data or another visitor.
+const open = env.SPHERICA_PUBLIC === '1', PRIVATE = /^\/api\/(watch|agents|evidence|kernel|sbic\/(train|predict))(\/|$)/, limit = Math.max(1, Number(env.SPHERICA_RATE_LIMIT) || 60), visits = new Map();
+const visitor = req => (env.SPHERICA_TRUST_PROXY === '1' && (req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',').at(-1).trim())) || req.socket.remoteAddress;
+function tooMany(req) { const t = Date.now(), k = visitor(req), v = visits.get(k); if (!v || t - v.at > 60000) { if (visits.size > 10000) for (const [x, y] of visits) if (t - y.at > 60000) visits.delete(x); if (visits.size > 50000) return true; visits.set(k, {at: t, n: 1}); return false; } return ++v.n > limit; }
+const files = {'/': ['index.html', 'text/html'], '/swap': ['swap.html', 'text/html'], '/vaults': ['vaults.html', 'text/html'], '/lab': ['lab.html', 'text/html'], '/familjen.woff2': ['fonts/familjen.woff2', 'font/woff2'],
+  ...Object.fromEntries(['app.js', 'lab.js', 'wallet.js', 'review.js', 'swap.js', 'vaults.js'].map(f => ['/' + f, [f, 'text/javascript']])), '/style.css': ['style.css', 'text/css'], '/lab.css': ['lab.css', 'text/css']};
+// Refuse unexpected Host headers so another website cannot reach this service by rebinding its DNS name.
+const allowed = new Set(['localhost', '127.0.0.1', '[::1]', ...(env.SPHERICA_ALLOWED_HOSTS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)]);
+const hostOf = h => { try { return new URL('http://' + h).hostname; } catch { return ''; } }, sameOrigin = req => { try { return new URL(req.headers.origin).host === req.headers.host; } catch { return false; } };
+
+// One input box: a base64 transaction, a signature, or the address of a program, token, multisig, vault or proposal.
+function radius(input, holders = false) {
+  input = String(input || '').replace(/\s+/g, ''); if (!input) throw Error('Paste a transaction, a signature or an address');
+  let n = 0; try { n = input.length <= 90 ? base58(input).length : 0; } catch { /* not an address */ }
+  return n === 64 ? readTransaction({signature: input, holders}) : n === 32 ? readAddress(input, checked, {holders}) : readTransaction({transaction: input, holders});
+}
+async function example() { const r = await checked('getSignaturesForAddress', ['JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4', {commitment: 'finalized', limit: 25}], 'history'), s = r.find(x => !x.err); if (!s) throw Error('No recent Jupiter transaction was returned'); return {signature: s.signature}; }
+// Puts an agent's journal on chain: creates its account the first time, then records the current journal root.
+async function anchor({id, authority}) {
+  const program = env.SPHERICA_KERNEL_PROGRAM; if (!program) throw Error('No agent kernel is configured. Deploy programs/agent-kernel, then set SPHERICA_KERNEL_PROGRAM.');
+  address(authority); const me = localIdentity(agents().get(id)), at = derive(address(program), authority, me.id).agent, a = (await many(checked, [at])).accounts.get(at), s = a?.owner === program ? decodeState(a.data) : null;
+  const ix = instruction(s ? {program, authority, id: me.id, operation: 'evidence', sequence: s.sequence, root: s.root, commitment: me.memoryRoot} : {program, authority, id: me.id, operation: 'initialize', genome: me.genome});
+  return {step: s ? 'record' : 'create', account: at, recorded: s?.sequence ?? null, transaction: await unsigned(authority, [{program, accounts: ix.accounts, data: Buffer.from(ix.data, 'hex')}])};
+}
+async function airdrop(to) { if (!practice) throw Error('Only practice mode has free money'); return {signature: await checked('requestAirdrop', [address(to), 5e9])}; }
+
+const health = () => ({ok: true, network, practice, holdProgram: env.SPHERICA_HOLD_PROGRAM || null, vaultProgram: env.SPHERICA_VAULT_PROGRAM || null, kernelProgram: env.SPHERICA_KERNEL_PROGRAM || null, watchSeconds: watchEvery, live: stream.live, alerts: !!env.SPHERICA_ALERT_WEBHOOK, public: open, paid: !!paywall});
+const GET = {
+  '/api/health': health, '/api/status': status, '/api/example': example, '/api/watch': () => ({watches: watch.list(), live: stream.live}), '/api/upgrades': () => upgrades(), '/api/agents': () => ({agents: agents().list()}),
+  '/api/sbic/example': async () => ({hex: (await readFile(new URL('./core.mjs', import.meta.url))).toString('hex'), classification: 'Actual project source code; not blockchain data'}),
+};
+const POST = {
+  '/api/radius': d => radius(d.input), '/api/holder': d => resolveHolder(checked, address(d.address), (Array.isArray(d.via) ? d.via : []).slice(0, 1).map(address)), '/api/recheck': d => recheck(d.evidence),
+  '/api/guard': ({transaction, evidence, deadlineSeconds}) => guard({transaction, evidence, deadlineSeconds}), '/api/send': ({transaction, reviewed, evidence, acceptAdded}) => submit({transaction, reviewed, evidence, acceptAdded: acceptAdded === true}), '/api/outcome': d => outcome(d.signature),
+  '/api/watch/add': async d => follow(await watch.add(d)), '/api/watch/remove': d => follow(watch.remove(d.id)), '/api/watch/check': () => watch.checkAll(),
+  '/api/passport/issue': async d => issuer.issue(await radius(d.input, true)), '/api/passport/verify': async d => ({...await verifyPassport(d.passport), mine: d.passport.issuer === issuer.address}),
+  '/api/tokens': d => findTokens(d.query), '/api/swap': d => swapTransaction(d), '/api/backing': d => backing(d.mint), '/api/trial': d => trialRun(d.proposal),
+  '/api/vault': d => d.owner ? vaultPosition(d) : readVault(d), '/api/vault/build': d => vaultTransaction(d), '/api/practice/airdrop': d => airdrop(d.address),
+  '/api/analyze': d => { const input = String(d.input || '').trim(), n = base58(input).length; if (n === 32) return analyzeAccount(input); if (n === 64) return analyzeTransaction(input); throw Error('Provide a Solana address or transaction signature'); },
+  '/api/simulate': d => simulate(d.transaction), '/api/asset': d => asset(d.input), '/api/portfolio': d => portfolio(d.input), '/api/reserves': d => reserveAudit(d), '/api/history': d => history(d.input, d.limit), '/api/feature': d => featureStatus(d.input), '/api/capture': d => captureTransaction(d.input),
+  '/api/lab': d => { const b = bytes(d.hex); return {fingerprint: fingerprint(b), prediction: predict(b)}; }, '/api/economics': d => economics(d),
+  '/api/sbic/corpus': d => collectCorpus(d.signatures), '/api/sbic/train': d => train(models(), d), '/api/sbic/predict': d => predictModel(models(), d),
+  '/api/agents/create': d => agents().create(d.name), '/api/agents/get': d => agents().get(d.id), '/api/agents/run': d => agents().run(d.id, d.task, d.input), '/api/agents/evolve': d => agents().evolve(d.id, d.modelHash), '/api/agents/delegate': d => agents().delegate(d.id, d.helper, d.task, d.input), '/api/agents/anchor': anchor,
+  '/api/evidence/replay': d => replay(agents().get(d.id), d.sequence, d.input, models()), '/api/kernel/identity': d => localIdentity(agents().get(d.id)), '/api/kernel/instruction': d => instruction(d), '/api/kernel/inspect': d => inspectKernel(d), '/api/kernel/prepare': d => prepareKernel(d),
+};
+// For other people's software. Free unless SPHERICA_PAY_TO is set.
+const PUBLIC = {'/v1/read': ['Who can change a Solana transaction', d => radius(d.input, true)], '/v1/recheck': ['Whether a reading still holds', d => recheck(d.evidence)], '/v1/proposals': ['Waiting Squads proposals', d => openProposals(checked, d.multisig)], '/v1/backing': ['What backs a token', d => backing(d.mint)]};
+
+function json(res, code, obj, headers = {}) { res.writeHead(code, {'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers}); res.end(JSON.stringify(obj)); }
+async function body(req) { const chunks = []; let size = 0; for await (const c of req) { size += c.length; if (size > 200000) throw Error('Request too large'); chunks.push(c); } const d = JSON.parse(Buffer.concat(chunks).toString()); if (!d || typeof d !== 'object' || Array.isArray(d)) throw Error('Send a JSON object'); return d; }
+const own = (table, path) => Object.hasOwn(table, path) ? table[path] : null;
+export const server = http.createServer(async (req, res) => {
+  try {
+    if (!allowed.has(hostOf(req.headers.host || ''))) return json(res, 421, {error: 'Unknown host'});
+    const path = new URL(req.url, 'http://localhost').pathname;
+    if (open && PRIVATE.test(path)) return json(res, 403, {error: 'This is turned off on a public site. Run your own copy of Spherica to use it.'});
+    if (open && /^\/(api|v1)\//.test(path) && path !== '/api/health' && tooMany(req)) return json(res, 429, {error: 'Too many requests. Wait a minute and try again.'}, {'retry-after': '60'});
+    if (req.method === 'GET') {
+      const f = own(files, path), g = own(GET, path);
+      if (f) { res.writeHead(200, {'content-type': f[1], 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"}); return res.end(await readFile(new URL('./public/' + f[0], import.meta.url))); }
+      return g ? json(res, 200, await g()) : json(res, 404, {error: 'Not found'});
+    }
+    if (req.method !== 'POST') return json(res, 405, {error: 'Not supported'});
+    if (req.headers.origin && !sameOrigin(req)) return json(res, 403, {error: 'Cross-origin operation denied'});
+    const p = own(PUBLIC, path), h = own(POST, path); if (!p && !h) return json(res, 404, {error: 'Not found'});
+    const d = await body(req);
+    if (p && paywall) { const r = await paywall.serve(req.headers['payment-signature'], {url: `${env.SPHERICA_TRUST_PROXY === '1' && req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http'}://${req.headers.host}${path}`, description: p[0], mimeType: 'application/json'}, () => p[1](d)); return json(res, r.status, r.body, r.headers); }
+    return json(res, 200, await (p ? p[1] : h)(d));
+  } catch (e) { json(res, 400, {error: safeError(e)}); }
+});
+if (env.NODE_ENV !== 'test') {
+  const port = Number(env.PORT || 8787);
+  server.listen(port, env.HOST || '127.0.0.1', () => console.log(`Spherica: http://127.0.0.1:${port}${network === 'mainnet' ? '' : ` (${network})`}`));
+  if (!open) setInterval(() => watch.checkAll().catch(e => console.error('Watch: ' + safeError(e))), watchEvery * 1000), follow();
+}

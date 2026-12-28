@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Spherica lab</title><link rel="stylesheet" href="/lab.css"></head>
+<body>
+<header><a class="brand" href="/">Spherica</a><nav><a href="/">Radius</a><a href="/swap">Swap</a><a href="/vaults">Vaults</a><a href="/lab">Lab</a></nav></header>
+<main>
+  <div class="intro"><h1>Lab</h1><p>The research behind Spherica. These tools are experiments. Nothing is sent unless you sign it in your own wallet.</p><p><span id="network">Mainnet not checked yet.</span> <button id="check" class="link">Check the connection</button></p></div>
+  <nav class="tabs" aria-label="Workspaces">
+    <button data-tab="vision" aria-pressed="true">Vision</button><button data-tab="lab">Cortex</button><button data-tab="forge">Forge</button><button data-tab="simulate">Foresight</button><button data-tab="atlas">Atlas and Proof</button><button data-tab="agents">Agents</button><button data-tab="deep">Chain intelligence</button><button data-tab="sbic">S-BIC</button><button data-tab="kernel">Agent kernel</button>
+  </nav>
+
+  <section id="vision" class="panel"><h2>Inspect an account or transaction</h2>
+    <form id="analyze"><label>Address or transaction signature<input id="address" required></label><div class="row"><button>Look it up</button><button type="button" id="example" class="link">Use the SOL token</button></div></form></section>
+
+  <section id="lab" class="panel" hidden><h2>Byte patterns</h2><p>Counts bytes and predicts the next one from what came before. No trained model is involved.</p>
+    <form id="byteForm"><label>Bytes, as hex<textarea id="hex" required>0102030102030102</textarea></label><button>Analyze</button></form>
+    <canvas id="sphere" width="500" height="360" role="img" aria-label="Byte frequencies placed on a sphere"></canvas><p class="hint">Each dot is one of the 256 byte values. Bigger means more common. The positions are fixed and carry no meaning.</p><div id="predictions"></div></section>
+
+  <section id="forge" class="panel" hidden><h2>Reserves per share</h2><p>Checks exactly whether a change leaves each share backed by at least as much as before. A calculation, not a forecast.</p>
+    <form id="econ"><div class="grid"><label>Reserves<input name="reserves" inputmode="numeric" value="1000" required></label><label>Shares<input name="supply" inputmode="numeric" value="1000" required></label><label>Net revenue<input name="revenue" inputmode="numeric" value="50" required></label><label>Loss<input name="loss" inputmode="numeric" value="0" required></label><label>Shares burned<input name="burn" inputmode="numeric" value="50" required></label></div><button>Check it</button></form></section>
+
+  <section id="simulate" class="panel" hidden><h2>Try a transaction without sending it</h2><p>Runs on mainnet's current state with signatures ignored. Success here does not promise success later.</p>
+    <form id="sim"><label>Transaction, as base64<textarea id="tx" required></textarea></label><button>Simulate</button></form></section>
+
+  <section id="atlas" class="panel" hidden><h2>Network upgrades and proofs</h2><p>Solana changes too. See which upgrades are on, waiting or not started.</p><button id="upgrades">Show all upgrades</button><p>Or look up one feature. Feature addresses are listed in the <a href="https://solana.com/upgrades" target="_blank" rel="noreferrer">official upgrade registry</a>.</p>
+    <form id="feature"><label>Feature address<input name="input" required></label><button>Check it</button></form>
+    <p>The proofs in the <code>lean</code> folder are checked. They cover models of the guard, the agent policy and the reserve arithmetic, not the compiled programs.</p></section>
+
+  <section id="agents" class="panel" hidden><h2>Local agents</h2><p>An agent keeps a tamper-evident journal of every task it runs. It lives on this computer only and cannot spend.</p>
+    <form id="agentCreate"><label>Name<input name="name" value="Spherica Genesis" required></label><button>Create an agent</button></form>
+    <form id="agentRun"><label>Agent ID<input id="agentId" name="id" required></label><label>Task<select id="agentTask" name="task"><option value="binary">Analyze bytes</option><option value="economics">Check reserves per share</option><option value="neural">Run the trained S-BIC model</option></select></label>
+      <label data-ops="binary neural">Bytes, as hex<input name="hex" value="0102030102030102" required></label>
+      <div class="grid" data-ops="economics"><label>Reserves<input name="reserves" value="1000" required></label><label>Shares<input name="supply" value="1000" required></label><label>Net revenue<input name="revenue" value="50" required></label><label>Shares burned<input name="burn" value="50" required></label></div>
+      <div class="row"><button>Run and record</button><button type="button" id="agentRead" class="link">Check and read the journal</button><button type="button" id="agentList" class="link">Show my agents</button></div></form>
+    <form id="agentHelp"><h3>Ask another agent</h3><p>The other agent does the task chosen above. Both journals record it.</p><label>The helper’s ID<input name="helper" required></label><button>Ask it</button></form>
+    <form id="agentEvolve"><h3>Upgrade its model</h3><p>Uses the model you last trained in S-BIC, but only if it measured better on the held-back data.</p><button>Try the upgrade</button></form>
+    <form id="agentAnchor"><h3>Put its journal on chain</h3><p>Records a fingerprint of the journal under your wallet, so nobody can rewrite it later.</p><button>Prepare it</button><p class="status" role="status"></p></form><section id="review" hidden></section></section>
+
+  <section id="deep" class="panel" hidden><h2>Look deeper on mainnet</h2>
+    <form id="deepForm"><label>What to look up<select id="deepOp"><option value="asset">Who holds a token</option><option value="portfolio">What a wallet holds</option><option value="history">Recent activity</option><option value="capture">Raw bytes of a transaction</option><option value="reserves">Reserves behind a token</option></select></label>
+      <label data-ops="asset portfolio history capture"><span id="deepLabel">Token address</span><input name="input" value="So11111111111111111111111111111111111111112" required></label>
+      <label data-ops="history">How many<input name="limit" type="number" min="1" max="100" value="20" required></label>
+      <label data-ops="reserves">Share token address<input name="mint" required></label>
+      <label data-ops="reserves">Reserve accounts, one per line<textarea name="reserveAccounts" data-type="list" required></textarea></label>
+      <label data-ops="reserves">Token held in reserve (leave empty for SOL)<input name="underlyingMint"></label>
+      <p data-ops="reserves">Shows balances only. It does not prove the reserves can be redeemed.</p><button>Look it up</button></form></section>
+
+  <section id="sbic" class="panel" hidden><h2>Train a small byte model</h2><p>Trains on your data, holds back the last 20%, and compares six methods on it. The model keeps its internal state on a sphere. It is small and slow, for research only.</p>
+    <form id="sbicTrain"><label>Transaction signatures, one per line (optional)<textarea id="sbicSignatures"></textarea></label><div class="row"><button type="button" id="sbicCapture" class="link">Fetch their bytes</button><button type="button" id="sbicExample" class="link">Use Spherica's own source code instead</button></div><p id="sbicProvenance" class="hint"></p>
+      <label>Training data, as hex, 128 to 8,192 bytes<textarea id="sbicCorpus" required></textarea></label><label>Passes over the data<input id="sbicEpochs" type="number" min="1" max="8" value="2" required></label><button>Train and compare</button></form>
+    <form id="sbicPredict"><label>Predict what follows these bytes, as hex<input id="sbicContext" value="616263" required></label><button>Predict</button></form><div id="sbicState"></div></section>
+
+  <section id="kernel" class="panel" hidden><h2>Agent kernel</h2><p>The on-chain version of an agent's journal. It passes its tests on a local validator and is not deployed, so mainnet options need your own deployed copy.</p>
+    <form id="kernelForm"><label>What to do<select id="kernelOp"><option value="evidence/replay">Replay a local decision</option><option value="kernel/identity">Show an agent's on-chain identity</option><option value="kernel/instruction">Build an instruction</option><option value="kernel/inspect">Read a deployed agent</option><option value="kernel/prepare">Prepare an unsigned transaction</option></select></label>
+      <label data-ops="evidence/replay kernel/identity">Local agent ID<input name="id" required></label>
+      <label data-ops="evidence/replay">Decision number<input name="sequence" type="number" data-type="number" min="1" value="1" required></label>
+      <label data-ops="evidence/replay">Original input (filled in when you run a task)<textarea name="input" data-type="json" required>{"hex":"0102030102030102"}</textarea></label>
+      <div data-ops="kernel/instruction kernel/inspect kernel/prepare"><label>Program address<input name="program" required></label><label>Authority address<input name="authority" required></label><label>Agent identity, 64 hex characters<input name="id" required></label></div>
+      <label data-ops="kernel/instruction kernel/prepare">Operation<select name="operation" id="kernelStep"><option value="initialize">Create</option><option value="evidence">Record evidence</option><option value="pause">Pause</option><option value="resume">Resume</option><option value="evolve">Evolve</option></select></label>
+      <label data-ops="kernel/instruction kernel/prepare" data-steps="initialize">Genome, 64 hex characters<input name="genome" required></label>
+      <div class="grid" data-ops="kernel/instruction kernel/prepare" data-steps="evidence pause resume evolve"><label>Current sequence<input name="sequence" value="0" required></label><label>Current root<input name="root" required></label></div>
+      <label data-ops="kernel/instruction kernel/prepare" data-steps="evidence evolve">Commitment, 64 hex characters<input name="commitment" required></label><button>Go</button></form></section>
+
+  <section class="output"><div class="outputhead"><h2>Result</h2><button id="export" class="link" disabled>Save as a file</button></div><div id="output" aria-live="polite"><p>Nothing yet. Choose a tool above.</p></div></section>
+</main>
+<script type="module" src="/lab.js"></script></body></html>

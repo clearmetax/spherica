@@ -1,0 +1,93 @@
+name: spherica
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:${PORT:-8787}:8787"]
+    environment:
+      SOLANA_RPC_URL: ${SOLANA_RPC_URL:-https://api.mainnet-beta.solana.com}
+      SOLANA_HISTORY_RPC_URL: ${SOLANA_HISTORY_RPC_URL:-}
+      SOLANA_EXECUTION_RPC_URL: ${SOLANA_EXECUTION_RPC_URL:-}
+      SPHERICA_HOLD_PROGRAM: ${SPHERICA_HOLD_PROGRAM:-}
+      SPHERICA_VAULT_PROGRAM: ${SPHERICA_VAULT_PROGRAM:-}
+      SPHERICA_KERNEL_PROGRAM: ${SPHERICA_KERNEL_PROGRAM:-}
+      SPHERICA_PAY_TO: ${SPHERICA_PAY_TO:-}
+      SPHERICA_PRICE: ${SPHERICA_PRICE:-}
+      SPHERICA_PAY_NETWORK: ${SPHERICA_PAY_NETWORK:-}
+      SPHERICA_FACILITATOR: ${SPHERICA_FACILITATOR:-}
+      JUPITER_API_KEY: ${JUPITER_API_KEY:-}
+      SPHERICA_PUBLIC: ${SPHERICA_PUBLIC:-}
+      SPHERICA_TRUST_PROXY: ${SPHERICA_TRUST_PROXY:-}
+      SPHERICA_RATE_LIMIT: ${SPHERICA_RATE_LIMIT:-60}
+      SPHERICA_ALLOWED_HOSTS: ${SPHERICA_ALLOWED_HOSTS:-}
+      SPHERICA_ALERT_WEBHOOK: ${SPHERICA_ALERT_WEBHOOK:-}
+      SPHERICA_WATCH_SECONDS: ${SPHERICA_WATCH_SECONDS:-300}
+    volumes: ["data:/data"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  # The app on Solana's public test network, using the programs from deploy-devnet.bat.
+  devnet:
+    profiles: [devnet]
+    image: spherica-app
+    build: .
+    ports: ["127.0.0.1:${DEVNET_PORT:-8792}:8787"]
+    environment:
+      SPHERICA_NETWORK: devnet
+      SOLANA_RPC_URL: ${DEVNET_RPC_URL:-https://api.devnet.solana.com}
+      SPHERICA_HOLD_PROGRAM: 8AjCB4aShcCnbXBKSEK199yyAC7QR9XQ59tKwtrsrBwp
+      SPHERICA_VAULT_PROGRAM: 5PFVXiz3okfQd9qb8xA2JcZw9sngfFJEh55sKQhTe78u
+      SPHERICA_KERNEL_PROGRAM: EwFxmfHgYyQT47NMWQBk7bmSM8stV3QGiXGCFTKeUoLT
+    volumes: ["devnet:/data"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  deploy-devnet:
+    profiles: [deploy]
+    image: spherica-chain-tests
+    build: {context: ., dockerfile: chain-tests/Dockerfile}
+    volumes: ["./data/devnet:/keys", "./scripts:/app/scripts:ro", "./artifacts:/app/artifacts:ro"]
+    command: [sh, scripts/deploy-devnet.sh]
+  # A private Solana network with play money and all three programs. Nothing is saved.
+  practice-network:
+    profiles: [practice]
+    image: spherica-chain-tests
+    build: {context: ., dockerfile: chain-tests/Dockerfile}
+    security_opt: ["seccomp:unconfined"]
+    command: ["sh", "-c", "exec solana-test-validator --reset --quiet --ledger /tmp/ledger --bind-address $$(hostname -i) --bpf-program 6Jua9kSWY5YGJPTXzrNahhY11WSZbiUnpirLNfJuGLT4 artifacts/spherica_hold.so --upgradeable-program Cdi6mTs5fkeC2VfQMhMXY4gJb2UbhgfcjMrrtXXPauvj artifacts/spherica_vault.so 8RW7ajBdeJPBXk4bAQvkMUjmC9JwMdzAxew3jPSQE5rs --upgradeable-program Dk6nB8WC4ddciNcFh11gC31bLbyPm7xPfnxeHyq22EAy artifacts/spherica_agent_kernel.so 8RW7ajBdeJPBXk4bAQvkMUjmC9JwMdzAxew3jPSQE5rs"]
+    healthcheck: {test: [CMD, solana, -u, "http://127.0.0.1:8899", block-height], interval: 3s, retries: 40}
+  practice:
+    profiles: [practice]
+    image: spherica-app
+    build: .
+    depends_on: {practice-network: {condition: service_healthy}}
+    ports: ["127.0.0.1:${PRACTICE_PORT:-8790}:8787"]
+    environment:
+      SPHERICA_NETWORK: practice
+      SOLANA_RPC_URL: http://practice-network:8899
+      SOLANA_WS_URL: ws://practice-network:8900
+      SPHERICA_HOLD_PROGRAM: 6Jua9kSWY5YGJPTXzrNahhY11WSZbiUnpirLNfJuGLT4
+      SPHERICA_VAULT_PROGRAM: Cdi6mTs5fkeC2VfQMhMXY4gJb2UbhgfcjMrrtXXPauvj
+      SPHERICA_KERNEL_PROGRAM: Dk6nB8WC4ddciNcFh11gC31bLbyPm7xPfnxeHyq22EAy
+    tmpfs: ["/data:uid=1000,gid=1000", /tmp]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  chain-tests:
+    profiles: [chain]
+    build: {context: ., dockerfile: chain-tests/Dockerfile}
+    # The validator needs io_uring, which Docker's default profile blocks. Test container only.
+    security_opt: ["seccomp:unconfined"]
+  build:
+    profiles: [build]
+    build: ./programs
+    volumes: ["./programs:/src:ro", "./artifacts:/artifacts", "cargo:/usr/local/cargo/registry"]
+  proofs:
+    profiles: [proofs]
+    build: ./lean
+volumes:
+  devnet:
+  cargo:
+  data:

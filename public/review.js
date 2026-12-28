@@ -1,0 +1,41 @@
+// Shared by every page: the header wallet button, and the one path from an unsigned transaction to a sent one.
+import {wallets, connect, wallet, onWallet, sign, practiceWallet, useChain} from './wallet.js';
+export const $ = s => document.querySelector(s);
+export const post = async (path, data) => { const r = await fetch(path, data ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(data)} : {}), j = await r.json(); if (!r.ok) throw Error(j.error || 'The local server returned an error'); return j; };
+export const cut = a => a.slice(0, 4) + '…' + a.slice(-4), plural = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`;
+export const el = (tag, text, props = {}) => { const e = Object.assign(document.createElement(tag), props); if (text !== undefined && text !== null) e.textContent = text; return e; };
+export const health = post('/api/health');
+export const toUnits = (s, d) => { s = s.trim().replace(/,/g, ''); if (!/^\d+(\.\d*)?$|^\.\d+$/.test(s)) throw Error('Enter a number'); const [a, b = ''] = s.split('.'); if (b.length > d) throw Error(`Use at most ${d} decimal places`); return String(BigInt((a || '0') + b.padEnd(d, '0'))); };
+export const fromUnits = (v, d) => { const s = String(v).padStart(d + 1, '0'), a = s.slice(0, s.length - d), b = d ? s.slice(-d).replace(/0+$/, '') : ''; return a.replace(/\B(?=(\d{3})+$)/g, ',') + (b ? '.' + b : ''); };
+
+export async function header() {
+  const nav = $('header nav'), b = el('button', 'Connect wallet', {type: 'button', id: 'wallet'}), menu = el('div', null, {id: 'walletmenu', hidden: true}); nav.append(b, menu);
+  onWallet(w => { b.textContent = w ? `${w.name} ${cut(w.address)}` : 'Connect wallet'; }); const h = await health;
+  if (h.practice) document.body.prepend(el('p', 'Practice mode: a private test network with play money. Nothing here is real.', {id: 'practice'}));
+  if (h.network === 'devnet') { useChain('solana:devnet'); document.body.prepend(el('p', 'Devnet: Solana’s public test network. The money here has no value. Set your wallet to devnet too.', {id: 'practice'})); }
+  b.onclick = async () => {
+    if (!menu.hidden) { menu.hidden = true; return; } menu.replaceChildren(); menu.hidden = false; const pick = (name, act) => { const x = el('button', name, {type: 'button'}); x.onclick = async () => { try { x.disabled = true; await act(); menu.hidden = true; } catch (e) { x.disabled = false; menu.append(el('p', e.message)); } }; menu.append(x); };
+    if (h.practice) return pick('Make a practice wallet', async () => { const w = await practiceWallet(), {signature} = await post('/api/practice/airdrop', {address: w.address}); await landed(signature); onLanded.forEach(f => f()); });
+    for (const w of wallets()) pick(w.name, () => connect(w)); if (!wallets().length) menu.append(el('p', 'No Solana wallet was found in this browser. Install one, then reload.'));
+  };
+}
+export const onLanded = new Set();
+export async function landed(signature) { for (let i = 0; i < 60; i++) { const r = await post('/api/outcome', {signature}); if (r.error) throw Error(`It landed but failed. ${r.error}`); if (r.found && r.state !== 'processed') return r; await new Promise(z => setTimeout(z, 1000)); } throw Error('It has not landed after a minute. It may still land, so check your wallet before trying again.'); }
+const confirmed = (box, text, label) => new Promise(ok => { const p = el('p', text, {className: 'bad'}), y = el('button', label, {type: 'button'}), n = el('button', 'Do not send', {type: 'button', className: 'main'}), row = el('div', null, {className: 'row'}); row.append(n, y); const d = el('div'); d.append(p, row); box.append(d); y.onclick = () => { d.remove(); ok(true); }; n.onclick = () => { d.remove(); ok(false); }; });
+/** Signs in the wallet, checks what came back, sends it, waits for the result. */
+export async function signAndSend({transaction, evidence, box, say}) {
+  say('Waiting for your wallet.'); const signed = await sign(transaction); say('Checking it once more.'); let r = await post('/api/send', {transaction: signed, reviewed: transaction, evidence});
+  if (r.status === 'changed') { if (!await confirmed(box, `Your wallet added steps you did not review: ${r.added.join(', ')}. With them, ${plural(r.radius, 'party', 'parties')} can change it.`, 'Send it anyway')) { say('Not sent.'); return null; } r = await post('/api/send', {transaction: signed, reviewed: transaction, evidence, acceptAdded: true}); }
+  if (r.status === 'would fail') throw Error(`Not sent, because it would fail. ${r.error}`); say('Sent. Waiting for it to land.'); await landed(r.signature); say(`Done. Signature ${r.signature}`, 'good'); onLanded.forEach(f => f()); return r.signature;
+}
+/** Shows a built transaction: what it does, who can change it, then the button. */
+export async function review(box, {transaction, lines}) {
+  const status = el('p', 'Reading who can change it.', {className: 'status'}), say = (t, tone = '') => { status.textContent = t; status.className = 'status ' + tone; }; const ul = el('ul'); lines.filter(Boolean).forEach(l => ul.append(el('li', l))); box.replaceChildren(el('h2', 'Check before you sign'), ul, status); box.hidden = false; box.scrollIntoView({block: 'nearest'});
+  const h = await health, r = await post('/api/radius', {input: transaction}), who = el('p'), names = [...new Set(r.controllers.flatMap(c => c.controls.map(x => x.name || cut(x.address))))];
+  who.textContent = r.unresolved.length ? `Part of it could not be read: ${r.unresolved[0].reason}. Do not treat it as safe.` : r.radius ? `${plural(r.radius, 'party', 'parties')} can change what this does, through ${names.slice(0, 5).join(', ')}${names.length > 5 ? ' and more' : ''}.` : 'Nobody can change what this does.'; if (r.unresolved.length) who.className = 'bad'; status.before(who);
+  let hold; if (h.holdProgram && r.evidence.items.length && !r.unresolved.length) { const l = el('label', null, {className: 'tick'}); hold = el('input', null, {type: 'checkbox', checked: true}); l.append(hold, ' Make it fail if any of them changes something first'); status.before(l); }
+  const go = el('button', 'Sign and send', {type: 'button', className: 'main'}); status.before(go); say('');
+  go.onclick = async () => { go.disabled = true; try { let t = transaction; if (hold?.checked) { say('Adding the hold.'); t = (await post('/api/guard', {transaction, evidence: r.evidence, deadlineSeconds: 120})).transaction; } if (!await signAndSend({transaction: t, evidence: r.evidence, box, say})) go.disabled = false; } catch (e) { say(e.message, 'bad'); go.disabled = false; } };
+}
+/** Wires a form that needs a wallet and ends in a review. */
+export const flow = (form, box, build) => { form.onsubmit = async e => { e.preventDefault(); const b = e.submitter || form.querySelector('button'), s = form.querySelector('.status'); s.className = 'status'; b.disabled = true; box.hidden = true; try { if (!wallet()) throw Error('Connect a wallet first, at the top of the page.'); s.textContent = 'Preparing it.'; const r = await build(wallet().address, b.value); s.textContent = ''; await review(box, r); } catch (x) { s.textContent = x.message; s.className = 'status bad'; } finally { b.disabled = false; } }; };

@@ -1,0 +1,44 @@
+{
+  "measuredAt": "2026-12-28T21:52:53.840Z",
+  "network": "solana-mainnet",
+  "program": "Squads v4",
+  "approvedNeverRun": 34984,
+  "multisigs": 11301,
+  "medianAgeDays": 741.4,
+  "olderThan30Days": 34443,
+  "olderThan1Year": 27497,
+  "approvedWithFewerThanNowRequired": 2164,
+  "multisigsWithThose": 910,
+  "samples": {
+    "weakerRules": {
+      "sampled": 60,
+      "kinds": {
+        "config": 33,
+        "vault": 27
+      },
+      "triedOnMainnetState": 25,
+      "wouldRunToday": 4,
+      "wouldRunAndMedianAgeDays": 862,
+      "wouldRunWithVaultAbove1Sol": 1,
+      "useReplaceableCode": 8,
+      "codeReplacedSinceApproval": 7,
+      "wouldRunOnReplacedCode": 0
+    },
+    "all": {
+      "sampled": 80,
+      "kinds": {
+        "batch": 3,
+        "vault": 68,
+        "config": 9
+      },
+      "triedOnMainnetState": 56,
+      "wouldRunToday": 18,
+      "wouldRunAndMedianAgeDays": 695.1,
+      "wouldRunWithVaultAbove1Sol": 0,
+      "useReplaceableCode": 14,
+      "codeReplacedSinceApproval": 13,
+      "wouldRunOnReplacedCode": 1
+    }
+  },
+  "method": "All approved, unexecuted proposals were counted. The samples are random; \"would run\" means a trial run on current mainnet state succeeded, with nothing sent. No addresses are saved."
+}

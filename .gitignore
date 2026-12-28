@@ -1,0 +1,10 @@
+data/
+node_modules/
+.env
+*.pem
+*.key
+*-keypair.json
+target/
+backup-*.tar.gz
+docs/TEAM_NOTE.md
+*.tar.gz

@@ -1,0 +1,60 @@
+{
+  "config": {
+    "dimension": 16,
+    "context": 4,
+    "groupSize": 4,
+    "vocabulary": 256
+  },
+  "epochs": 4,
+  "trainBytes": 2084,
+  "testBytes": 521,
+  "loss": [
+    [
+      6.832428210063289,
+      5.638812390048909,
+      5.225419129058139,
+      4.945960600303839
+    ],
+    [
+      6.987671709629926,
+      5.801916476088108,
+      5.128566173893145,
+      4.600682933615516
+    ]
+  ],
+  "scores": {
+    "unigram": {
+      "bitsPerByte": 5.652341113559847,
+      "accuracy": 0.08061420345489444
+    },
+    "cacheSmoothed": {
+      "bitsPerByte": 6.709056321066091,
+      "accuracy": 0.35892514395393477
+    },
+    "euclidean": {
+      "bitsPerByte": 5.563528975199844,
+      "accuracy": 0.1420345489443378
+    },
+    "spherical": {
+      "bitsPerByte": 5.487972046617548,
+      "accuracy": 0.15547024952015356
+    },
+    "hybrid": {
+      "bitsPerByte": 4.659806368003581,
+      "accuracy": 0.3550863723608445
+    },
+    "euclideanHybrid": {
+      "bitsPerByte": 4.7864099423635595,
+      "accuracy": 0.3397312859884837
+    }
+  },
+  "benchmarkMs": 252.5310199999999,
+  "parameterCount": 8576,
+  "method": "contiguous 80/20 split; frozen neural weights; online prefix cache/unigram; no target leakage within sequence; single seed",
+  "totalMs": 1785.088158,
+  "corpusSha256": "493ceacfb95c4c6f1bfc5952788bc40aed36e49e41653c280506efacdd701a84",
+  "source": "core.mjs",
+  "runtime": "v22.16.0",
+  "platform": "linux",
+  "arch": "x64"
+}

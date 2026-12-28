@@ -1,0 +1,186 @@
+{
+  "measuredAt": "2026-12-28T21:21:36.741Z",
+  "data": "Solana mainnet transaction messages, signatures removed, votes and failures left out",
+  "train": {
+    "slot": 486746245,
+    "time": 1798406814,
+    "bytes": 8192,
+    "transactions": 13,
+    "programs": 21
+  },
+  "test": {
+    "slot": 487143709,
+    "time": 1798492831,
+    "seenPrograms": {
+      "bytes": 4096,
+      "transactions": 6
+    },
+    "unseenPrograms": {
+      "bytes": 4096,
+      "transactions": 9
+    }
+  },
+  "seeds": 5,
+  "epochs": 4,
+  "note": "sd is across model seeds only, on one pair of blocks. The cache sees only earlier bytes of the same transaction.",
+  "results": {
+    "seenPrograms": {
+      "unigram": {
+        "bitsPerByte": {
+          "mean": 7.2253,
+          "sd": 0
+        },
+        "accuracy": {
+          "mean": 0.1848,
+          "sd": 0
+        },
+        "runs": 1
+      },
+      "ngram3": {
+        "bitsPerByte": {
+          "mean": 5.0789,
+          "sd": 0
+        },
+        "accuracy": {
+          "mean": 0.4521,
+          "sd": 0
+        },
+        "runs": 1
+      },
+      "ngram3+cache": {
+        "bitsPerByte": {
+          "mean": 5.3237,
+          "sd": 0
+        },
+        "accuracy": {
+          "mean": 0.4501,
+          "sd": 0
+        },
+        "runs": 1
+      },
+      "spherical": {
+        "bitsPerByte": {
+          "mean": 6.4553,
+          "sd": 0.0129
+        },
+        "accuracy": {
+          "mean": 0.215,
+          "sd": 0.003
+        },
+        "runs": 5
+      },
+      "spherical+cache": {
+        "bitsPerByte": {
+          "mean": 6.6791,
+          "sd": 0.0118
+        },
+        "accuracy": {
+          "mean": 0.1979,
+          "sd": 0.002
+        },
+        "runs": 5
+      },
+      "euclidean": {
+        "bitsPerByte": {
+          "mean": 6.3042,
+          "sd": 0.0276
+        },
+        "accuracy": {
+          "mean": 0.2392,
+          "sd": 0.0046
+        },
+        "runs": 5
+      },
+      "euclidean+cache": {
+        "bitsPerByte": {
+          "mean": 6.5446,
+          "sd": 0.0264
+        },
+        "accuracy": {
+          "mean": 0.2166,
+          "sd": 0.0024
+        },
+        "runs": 5
+      }
+    },
+    "unseenPrograms": {
+      "unigram": {
+        "bitsPerByte": {
+          "mean": 7.5238,
+          "sd": 0
+        },
+        "accuracy": {
+          "mean": 0.1226,
+          "sd": 0
+        },
+        "runs": 1
+      },
+      "ngram3": {
+        "bitsPerByte": {
+          "mean": 7.3845,
+          "sd": 0
+        },
+        "accuracy": {
+          "mean": 0.1926,
+          "sd": 0
+        },
+        "runs": 1
+      },
+      "ngram3+cache": {
+        "bitsPerByte": {
+          "mean": 7.4551,
+          "sd": 0
+        },
+        "accuracy": {
+          "mean": 0.2102,
+          "sd": 0
+        },
+        "runs": 1
+      },
+      "spherical": {
+        "bitsPerByte": {
+          "mean": 7.0938,
+          "sd": 0.0077
+        },
+        "accuracy": {
+          "mean": 0.1461,
+          "sd": 0.0025
+        },
+        "runs": 5
+      },
+      "spherical+cache": {
+        "bitsPerByte": {
+          "mean": 7.1849,
+          "sd": 0.0054
+        },
+        "accuracy": {
+          "mean": 0.1491,
+          "sd": 0.0014
+        },
+        "runs": 5
+      },
+      "euclidean": {
+        "bitsPerByte": {
+          "mean": 7.1535,
+          "sd": 0.018
+        },
+        "accuracy": {
+          "mean": 0.162,
+          "sd": 0.0033
+        },
+        "runs": 5
+      },
+      "euclidean+cache": {
+        "bitsPerByte": {
+          "mean": 7.247,
+          "sd": 0.0146
+        },
+        "accuracy": {
+          "mean": 0.1636,
+          "sd": 0.0029
+        },
+        "runs": 5
+      }
+    }
+  }
+}

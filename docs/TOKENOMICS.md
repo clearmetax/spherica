@@ -1,0 +1,4 @@
+# Economic design
+Inspired by toroSOL-style reserve accrual and proportional wrappers, not a clone. Real external staking/service revenue can accrue to authorized reserves; burns change per-share accounting, not total underlying wealth. Recursive wrappers do not generate new yield. Reserve accounting, market price and redemption liquidity are distinct.
+
+Start with SOL/USDC service payments; later eligible reserve vault shares; optional network coordination token only with demonstrated need. Revenue sources: paid inference, RPC intelligence, proof generation/verification, simulation, monitoring, developer tooling. Pay providers and operating costs, reserve for security/liabilities, allocate only actual surplus to backing under disclosed ownership and redemption rules. No fixed allocation or forecast adopted. x402 billing requires replay protection, payment verification, idempotency and reconciliation. No financial contract deployed or native token issued.

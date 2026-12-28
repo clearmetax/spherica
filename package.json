@@ -1,0 +1,25 @@
+{
+  "name": "spherica",
+  "version": "0.8.2",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "benchmark": "node scripts/benchmark-sbic.mjs",
+    "study": "node scripts/radius-study.mjs",
+    "test:chain": "node chain-tests/run.mjs",
+    "test:squads": "node chain-tests/squads.mjs",
+    "test:platform": "node chain-tests/platform.mjs",
+    "test:devnet": "node scripts/devnet-check.mjs"
+  },
+  "exports": {
+    ".": "./sdk/index.mjs"
+  },
+  "bin": {
+    "spherica-mcp": "./sdk/mcp.mjs"
+  }
+}
