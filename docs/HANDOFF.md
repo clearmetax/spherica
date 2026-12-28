@@ -41,4 +41,4 @@ Read research/SBIC_IMPLEMENTATION.md and research/SBIC_BENCHMARK.json. S-BIC res
 Read protocols/KERNEL_WIRE.md and actual native source first. Next concrete gate: install Rust/SBF toolchain, compile and run real validator tests, cross-check PDA against SDK and compare native state bytes to reference transitions. Implement user-reviewed signing and finalized receipt verification only after verified build. Compile Lean candidate, extend to integer/byte semantics. Preserve S-BIC research and all outstanding capabilities. 18 Node tests passed; no live RPC or native/Lean compile. No deployment or funds. See v0.4 development log.
 
 ## v0.9 status
-`lib/accounts.mjs` holds sign-in, plans and payments. 50 Node tests and 14 platform checks pass. Left: deploy, a real USDC payment, a real wallet, and one run of the GitHub workflow.
+`lib/accounts.mjs` holds sign-in, plans and payments. 50 Node tests and 14 platform checks pass. The GitHub workflow passes. Left: deploy, a real USDC payment and a real wallet.
