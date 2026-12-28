@@ -10,6 +10,7 @@ export const fromUnits = (v, d) => { const s = String(v).padStart(d + 1, '0'), a
 
 export async function header() {
   const nav = $('header nav'), b = el('button', 'Connect wallet', {type: 'button', id: 'wallet'}), menu = el('div', null, {id: 'walletmenu', hidden: true}); nav.append(b, menu);
+  health.then(h => { if (h.hosted) { const a = el('a', 'Account', {href: '/account'}); b.before(a); } }); if (!$('footer')) { const f = el('footer'); f.append(el('a', 'How it works', {href: '/how'}), el('a', 'Code', {href: 'https://github.com/clearmetax/spherica', rel: 'noreferrer'})); document.body.append(f); }
   onWallet(w => { b.textContent = w ? `${w.name} ${cut(w.address)}` : 'Connect wallet'; }); const h = await health;
   if (h.practice) document.body.prepend(el('p', 'Practice mode: a private test network with play money. Nothing here is real.', {id: 'practice'}));
   if (h.network === 'devnet') { useChain('solana:devnet'); document.body.prepend(el('p', 'Devnet: Solana’s public test network. The money here has no value. Set your wallet to devnet too.', {id: 'practice'})); }
@@ -29,13 +30,13 @@ export async function signAndSend({transaction, evidence, box, say}) {
   if (r.status === 'would fail') throw Error(`Not sent, because it would fail. ${r.error}`); say('Sent. Waiting for it to land.'); await landed(r.signature); say(`Done. Signature ${r.signature}`, 'good'); onLanded.forEach(f => f()); return r.signature;
 }
 /** Shows a built transaction: what it does, who can change it, then the button. */
-export async function review(box, {transaction, lines}) {
+export async function review(box, {transaction, lines, after}) {
   const status = el('p', 'Reading who can change it.', {className: 'status'}), say = (t, tone = '') => { status.textContent = t; status.className = 'status ' + tone; }; const ul = el('ul'); lines.filter(Boolean).forEach(l => ul.append(el('li', l))); box.replaceChildren(el('h2', 'Check before you sign'), ul, status); box.hidden = false; box.scrollIntoView({block: 'nearest'});
   const h = await health, r = await post('/api/radius', {input: transaction}), who = el('p'), names = [...new Set(r.controllers.flatMap(c => c.controls.map(x => x.name || cut(x.address))))];
   who.textContent = r.unresolved.length ? `Part of it could not be read: ${r.unresolved[0].reason}. Do not treat it as safe.` : r.radius ? `${plural(r.radius, 'party', 'parties')} can change what this does, through ${names.slice(0, 5).join(', ')}${names.length > 5 ? ' and more' : ''}.` : 'Nobody can change what this does.'; if (r.unresolved.length) who.className = 'bad'; status.before(who);
   let hold; if (h.holdProgram && r.evidence.items.length && !r.unresolved.length) { const l = el('label', null, {className: 'tick'}); hold = el('input', null, {type: 'checkbox', checked: true}); l.append(hold, ' Make it fail if any of them changes something first'); status.before(l); }
   const go = el('button', 'Sign and send', {type: 'button', className: 'main'}); status.before(go); say('');
-  go.onclick = async () => { go.disabled = true; try { let t = transaction; if (hold?.checked) { say('Adding the hold.'); t = (await post('/api/guard', {transaction, evidence: r.evidence, deadlineSeconds: 120})).transaction; } if (!await signAndSend({transaction: t, evidence: r.evidence, box, say})) go.disabled = false; } catch (e) { say(e.message, 'bad'); go.disabled = false; } };
+  go.onclick = async () => { go.disabled = true; try { let t = transaction; if (hold?.checked) { say('Adding the hold.'); t = (await post('/api/guard', {transaction, evidence: r.evidence, deadlineSeconds: 120})).transaction; } const id = await signAndSend({transaction: t, evidence: r.evidence, box, say}); if (!id) go.disabled = false; else if (after) await after(id, say); } catch (e) { say(e.message, 'bad'); go.disabled = false; } };
 }
 /** Wires a form that needs a wallet and ends in a review. */
 export const flow = (form, box, build) => { form.onsubmit = async e => { e.preventDefault(); const b = e.submitter || form.querySelector('button'), s = form.querySelector('.status'); s.className = 'status'; b.disabled = true; box.hidden = true; try { if (!wallet()) throw Error('Connect a wallet first, at the top of the page.'); s.textContent = 'Preparing it.'; const r = await build(wallet().address, b.value); s.textContent = ''; await review(box, r); } catch (x) { s.textContent = x.message; s.className = 'status bad'; } finally { b.disabled = false; } }; };

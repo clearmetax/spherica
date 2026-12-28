@@ -69,3 +69,8 @@ Actual trainable S-BIC, worker/API/UI, model commitments, six-way held-out bench
 ## 0.8.2
 - Approved Squads v4 proposals show whether they would run today, from a trial run that sends nothing.
 - `scripts/find-teams.mjs` reads the public multisigs behind well-known programs. Its results stay in `data/`, which is private.
+
+## 0.9.0
+- Hosted mode: wallet sign-in, private watches and Discord or Slack alerts for each account, optional paid plan in USDC checked on chain.
+- Account and How it works pages. Fly.io setup in `docs/HOSTING.md`. Automatic tests on GitHub.
+- Fixed: a visitor could fake their address to dodge the request limit.

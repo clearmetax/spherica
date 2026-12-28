@@ -1,0 +1,25 @@
+name: Tests
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node --test
+      - run: cd artifacts && sha256sum -c SHA256SUMS
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --profile proofs run --rm --build proofs
+  chain:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {suite: [run, squads, platform]}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --profile chain run --rm --build chain-tests node chain-tests/${{ matrix.suite }}.mjs

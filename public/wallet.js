@@ -8,6 +8,7 @@ const register = (...w) => { for (const x of w) if (!list.includes(x) && x.featu
 addEventListener('wallet-standard:register-wallet', e => e.detail({register})); dispatchEvent(new CustomEvent('wallet-standard:app-ready', {detail: {register}}));
 export const wallets = () => [...list];
 export async function connect(w) { const {accounts} = await w.features['standard:connect'].connect(), a = accounts.find(a => a.chains.some(c => c.startsWith('solana:'))) || accounts[0]; if (!a) throw Error('The wallet did not share an account'); now = {name: w.name, address: a.address, account: a, w}; w.features['standard:events']?.on('change', () => { now = null; tell(); }); tell(); return now; }
+export async function signMessage(text) { const f = now?.w.features['solana:signMessage']; if (!f) throw Error('This wallet cannot sign messages, which signing in needs'); const message = new TextEncoder().encode(text), [r] = await f.signMessage({account: now.account, message}); if (r.signedMessage && toBase64(r.signedMessage) !== toBase64(message)) throw Error('The wallet signed something else'); return toBase64(r.signature); }
 let chain = 'solana:mainnet'; export const useChain = c => { chain = c; };
 export async function sign(transaction) { if (!now) throw Error('Connect a wallet first'); const [r] = await now.w.features['solana:signTransaction'].signTransaction({account: now.account, transaction: toBytes(transaction), chain: now.practice ? 'solana:localnet' : chain}); return toBase64(r.signedTransaction); }
 
@@ -19,5 +20,5 @@ export async function practiceWallet() {
     let n = 0, o = 0; for (let i = 0; ; i++) { n |= (t[o] & 127) << (7 * i); if (!(t[o++] & 128)) break; }
     const msg = t.subarray(o + 64 * n), h = msg[0] & 128 ? 1 : 0; for (let i = 0; i < n; i++) if (msg.subarray(h + 4 + 32 * i, h + 36 + 32 * i).every((x, j) => x === publicKey[j])) out.set(new Uint8Array(await crypto.subtle.sign('Ed25519', k.privateKey, msg)), o + 64 * i);
     return {signedTransaction: out}; }));
-  now = {name: 'Practice wallet', address: account.address, account, practice: true, w: {features: {'solana:signTransaction': {signTransaction}}}}; tell(); return now;
+  now = {name: 'Practice wallet', address: account.address, account, practice: true, w: {features: {'solana:signTransaction': {signTransaction}, 'solana:signMessage': {signMessage: async (...x) => Promise.all(x.map(async ({message}) => ({signedMessage: message, signature: new Uint8Array(await crypto.subtle.sign('Ed25519', k.privateKey, message))})))}}}}; tell(); return now;
 }

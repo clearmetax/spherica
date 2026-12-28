@@ -1,0 +1,33 @@
+# Puts Spherica online with Fly.io. See docs/HOSTING.md first. Change the app name: it must be unique.
+app = "spherica-app"
+primary_region = "iad"
+
+[build]
+  dockerfile = "fly.Dockerfile"
+
+[env]
+  SPHERICA_HOSTED = "1"
+  SPHERICA_TRUST_PROXY = "1"
+  SPHERICA_CLIENT_IP_HEADER = "fly-client-ip"
+  SPHERICA_ALLOWED_HOSTS = "spherica-app.fly.dev"
+
+[mounts]
+  source = "data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = "off" # Watch must keep running
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    path = "/api/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    headers = {Host = "spherica-app.fly.dev"}
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

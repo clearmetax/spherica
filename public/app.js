@@ -1,7 +1,7 @@
 import {$, post, cut, plural, header, health, signAndSend} from './review.js';
 header();
 const NS = 'http://www.w3.org/2000/svg';
-let source = null, ready = null, reading = null, moved = new Set(), run = 0, holdProgram = null, watchSeconds = 300, alerts = false;
+let hosted = false, source = null, ready = null, reading = null, moved = new Set(), run = 0, holdProgram = null, watchSeconds = 300, alerts = false;
 const say = (t, tone = '') => { $('#status').textContent = t; $('#status').className = tone; };
 const ago = d => d === null || d === undefined ? 'at an unknown date' : d < 1 / 24 ? 'in the last hour' : d < 1 ? `${plural(Math.round(d * 24), 'hour')} ago` : `${plural(Math.round(d), 'day')} ago`;
 const delay = s => !s ? 'no delay' : s >= 86400 ? `${plural(Math.round(s / 86400), 'day')} delay` : s >= 3600 ? `${plural(Math.round(s / 3600), 'hour')} delay` : `${plural(Math.round(s / 60), 'minute')} delay`;
@@ -116,6 +116,7 @@ $('#again').onclick = async () => {
 $('#watch').onclick = async () => {
   $('#watch').disabled = true; say('Adding it.');
   try { const p = reading.proposals?.find(p => p.index), name = reading.kind === 'multisig' ? `Multisig ${cut(reading.multisig)}` : p ? `Proposal ${p.index} of ${cut(p.multisig)}` : reading.controllers.flatMap(c => c.controls.map(x => x.name)).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 3).join(', ') || `Reading ${reading.evidence.seal.slice(0, 8)}`;
+    if (hosted) { try { await post('/api/account/watch', {name, reading}); say('Watching. See it on your Account page.', 'good'); } catch (e) { if (e.message !== 'Sign in first') throw e; say('Sign in on the Account page first, then choose this again.', 'bad'); } return; }
     await post('/api/watch/add', {name, reading}); await watches(); say(`Watching. You will hear within seconds of a change while Spherica is running, and it is also checked every ${Math.round(watchSeconds / 60)} minutes${alerts ? ', and alerts go to your webhook' : ''}.`, 'good'); }
   catch (e) { say(e.message, 'bad'); } finally { $('#watch').disabled = false; }
 };
@@ -132,5 +133,5 @@ $('#open').onchange = async e => {
 $('#send').onclick = async () => { $('#send').disabled = true; try { await signAndSend({transaction: ready, evidence: reading.evidence, box: $('#sendbox'), say}); } catch (e) { say(e.message, 'bad'); } finally { $('#send').disabled = false; } };
 $('#guard').onsubmit = async e => { e.preventDefault(); say('Building.'); try { const g = await post('/api/guard', {transaction: reading.transaction, evidence: reading.evidence, deadlineSeconds: Number($('#deadline').value)}); ready = g.transaction; $('#held').value = g.transaction; $('#held').hidden = false; $('#held').select(); say(`Built, ${g.addedBytes} bytes larger and unsigned.${g.insideProposal ? ' The hold is inside the proposal, so choose a deadline longer than voting takes.' : ''} Sign and send this one instead of the original.`, 'good'); } catch (x) { say(x.message, 'bad'); } };
 health.then(h => { ({holdProgram, watchSeconds, alerts} = h); }).catch(() => {});
-health.then(h => { if (h.public) { $('#watching').hidden = true; $('#watch').hidden = true; return; } watches().catch(() => {}); setInterval(() => watches().catch(() => {}), 60000); });
+health.then(h => { if (h.public) { $('#watching').hidden = true; $('#watch').hidden = !h.hosted; hosted = h.hosted; return; } watches().catch(() => {}); setInterval(() => watches().catch(() => {}), 60000); });
 globe();

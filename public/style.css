@@ -49,3 +49,4 @@ header nav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;positio
 #wallet{padding:0;font-weight:400;text-underline-offset:4px}#walletmenu{position:absolute;right:0;top:34px;z-index:5;background:var(--paper);border:1px solid var(--sea);padding:12px 16px;width:260px}#walletmenu button{display:block}#walletmenu p{margin:0;font-size:15px}
 #practice{margin:0;padding:8px clamp(20px,4vw,64px);background:var(--sea);color:var(--paper)}
 .bad{color:var(--moved);font-weight:600}
+footer{display:flex;gap:24px;padding:24px clamp(20px,4vw,64px) 40px;color:var(--mist)}

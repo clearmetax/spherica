@@ -14,6 +14,7 @@ import {readVault, vaultPosition, vaultTransaction} from './lib/vault.mjs';
 import {trialRun} from './lib/trial.mjs';
 import {backing} from './lib/backing.mjs';
 import {upgrades} from './lib/atlas.mjs';
+import {Accounts} from './lib/accounts.mjs';
 import {Paywall} from './lib/pay.mjs';
 import {unsigned} from './lib/build.mjs';
 import {replay} from './lib/evidence.mjs';
@@ -28,16 +29,31 @@ const env = process.env, data = (name, own) => own || fileURLToPath(new URL(`./d
 const models = () => data('models/', env.SPHERICA_MODEL_DIR), agents = () => new AgentStore(data('agents/', env.SPHERICA_DATA_DIR), models());
 const issuer = new Issuer(data('identity.pem', env.SPHERICA_IDENTITY_FILE));
 const watch = new WatchStore(data('watch/', env.SPHERICA_WATCH_DIR), checked, env.SPHERICA_ALERT_WEBHOOK ? webhook(env.SPHERICA_ALERT_WEBHOOK) : undefined), watchEvery = Math.max(60, Number(env.SPHERICA_WATCH_SECONDS) || 300);
-const stream = new Stream(env.SOLANA_WS_URL || cfg.account.replace(/^http/, 'ws'), finalized.commitment, () => watch.checkAll().catch(e => console.error('Watch: ' + safeError(e))));
+const stream = new Stream(env.SOLANA_WS_URL || cfg.account.replace(/^http/, 'ws'), finalized.commitment, () => (accounts || watch).checkAll().catch(e => console.error('Watch: ' + safeError(e))));
 const follow = r => { stream.set(watch.addresses()); return r; };
 const paywall = env.SPHERICA_PAY_TO ? new Paywall({payTo: env.SPHERICA_PAY_TO, price: env.SPHERICA_PRICE || undefined, network: env.SPHERICA_PAY_NETWORK || undefined, facilitator: env.SPHERICA_FACILITATOR || undefined}) : null;
 
 // Public mode is for hosting where strangers can visit. Nothing one visitor does may touch the owner's data or another visitor.
-const open = env.SPHERICA_PUBLIC === '1', PRIVATE = /^\/api\/(watch|agents|evidence|kernel|sbic\/(train|predict))(\/|$)/, limit = Math.max(1, Number(env.SPHERICA_RATE_LIMIT) || 60), visits = new Map();
-const visitor = req => (env.SPHERICA_TRUST_PROXY === '1' && (req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',').at(-1).trim())) || req.socket.remoteAddress;
+const hosted = env.SPHERICA_HOSTED === '1', open = hosted || env.SPHERICA_PUBLIC === '1', PRIVATE = /^\/api\/(watch|agents|evidence|kernel|sbic\/(train|predict))(\/|$)/, limit = Math.max(1, Number(env.SPHERICA_RATE_LIMIT) || 60), visits = new Map();
+const visitor = req => (env.SPHERICA_TRUST_PROXY === '1' && String(req.headers[(env.SPHERICA_CLIENT_IP_HEADER || 'x-forwarded-for').toLowerCase()] || '').split(',').at(-1).trim()) || req.socket.remoteAddress;
 function tooMany(req) { const t = Date.now(), k = visitor(req), v = visits.get(k); if (!v || t - v.at > 60000) { if (visits.size > 10000) for (const [x, y] of visits) if (t - y.at > 60000) visits.delete(x); if (visits.size > 50000) return true; visits.set(k, {at: t, n: 1}); return false; } return ++v.n > limit; }
-const files = {'/': ['index.html', 'text/html'], '/swap': ['swap.html', 'text/html'], '/vaults': ['vaults.html', 'text/html'], '/lab': ['lab.html', 'text/html'], '/familjen.woff2': ['fonts/familjen.woff2', 'font/woff2'],
-  ...Object.fromEntries(['app.js', 'lab.js', 'wallet.js', 'review.js', 'swap.js', 'vaults.js'].map(f => ['/' + f, [f, 'text/javascript']])), '/style.css': ['style.css', 'text/css'], '/lab.css': ['lab.css', 'text/css']};
+// A hosted copy gives each wallet its own watches, alerts and plan.
+const accounts = hosted ? new Accounts(data('accounts/', env.SPHERICA_ACCOUNTS_DIR), {payTo: env.SPHERICA_PLAN_PAY_TO || null, price: Number(env.SPHERICA_PLAN_PRICE) || 99, ...(env.SPHERICA_USDC_MINT ? {mint: env.SPHERICA_USDC_MINT} : {})}) : null;
+const https = req => env.SPHERICA_TRUST_PROXY === '1' && req.headers['x-forwarded-proto'] === 'https', tokenOf = req => /(?:^|; )spherica=([0-9a-f]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
+const cookie = (req, token, seconds) => ({'set-cookie': `spherica=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${https(req) ? '; Secure' : ''}`});
+const MEMBER = {'/api/account/watch': (who, d) => refollow(accounts.watch(who, d)), '/api/account/unwatch': (who, d) => refollow(accounts.store(who).remove(d.id)), '/api/account/alerts': (who, d) => accounts.alerts(who, d.webhook), '/api/account/invoice': who => accounts.invoice(who), '/api/account/paid': (who, d) => accounts.settle(who, d.signature), '/api/account/forget': who => refollow(accounts.forget(who))};
+const refollow = async r => { r = await r; stream.set(accounts.addresses()); return r; };
+async function account(req, res, path) {
+  if (!accounts) return json(res, 404, {error: 'This copy of Spherica has no accounts'}); const token = tokenOf(req), who = accounts.who(token);
+  if (req.method === 'GET') return path === '/api/account' ? json(res, 200, {signedIn: !!who, ...(who ? accounts.view(who) : {})}) : json(res, 404, {error: 'Not found'});
+  const d = await body(req);
+  if (path === '/api/account/challenge') return json(res, 200, accounts.challenge(d.address, req.headers.host));
+  if (path === '/api/account/signin') { const s = accounts.signIn(d); return json(res, 200, {ok: true}, cookie(req, s.token, s.seconds)); }
+  if (path === '/api/account/signout') { accounts.signOut(token); return json(res, 200, {ok: true}, cookie(req, '', 0)); }
+  const act = own(MEMBER, path); if (!act) return json(res, 404, {error: 'Not found'}); if (!who) return json(res, 401, {error: 'Sign in first'}); return json(res, 200, await act(who, d));
+}
+const files = {'/': ['index.html', 'text/html'], '/swap': ['swap.html', 'text/html'], '/vaults': ['vaults.html', 'text/html'], '/lab': ['lab.html', 'text/html'], '/account': ['account.html', 'text/html'], '/how': ['how.html', 'text/html'], '/familjen.woff2': ['fonts/familjen.woff2', 'font/woff2'],
+  ...Object.fromEntries(['app.js', 'lab.js', 'wallet.js', 'review.js', 'swap.js', 'vaults.js', 'account.js', 'how.js'].map(f => ['/' + f, [f, 'text/javascript']])), '/style.css': ['style.css', 'text/css'], '/lab.css': ['lab.css', 'text/css']};
 // Refuse unexpected Host headers so another website cannot reach this service by rebinding its DNS name.
 const allowed = new Set(['localhost', '127.0.0.1', '[::1]', ...(env.SPHERICA_ALLOWED_HOSTS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)]);
 const hostOf = h => { try { return new URL('http://' + h).hostname; } catch { return ''; } }, sameOrigin = req => { try { return new URL(req.headers.origin).host === req.headers.host; } catch { return false; } };
@@ -58,7 +74,7 @@ async function anchor({id, authority}) {
 }
 async function airdrop(to) { if (!practice) throw Error('Only practice mode has free money'); return {signature: await checked('requestAirdrop', [address(to), 5e9])}; }
 
-const health = () => ({ok: true, network, practice, holdProgram: env.SPHERICA_HOLD_PROGRAM || null, vaultProgram: env.SPHERICA_VAULT_PROGRAM || null, kernelProgram: env.SPHERICA_KERNEL_PROGRAM || null, watchSeconds: watchEvery, live: stream.live, alerts: !!env.SPHERICA_ALERT_WEBHOOK, public: open, paid: !!paywall});
+const health = () => ({ok: true, network, practice, holdProgram: env.SPHERICA_HOLD_PROGRAM || null, vaultProgram: env.SPHERICA_VAULT_PROGRAM || null, kernelProgram: env.SPHERICA_KERNEL_PROGRAM || null, watchSeconds: watchEvery, live: stream.live, alerts: !!env.SPHERICA_ALERT_WEBHOOK, public: open, hosted, paid: !!paywall});
 const GET = {
   '/api/health': health, '/api/status': status, '/api/example': example, '/api/watch': () => ({watches: watch.list(), live: stream.live}), '/api/upgrades': () => upgrades(), '/api/agents': () => ({agents: agents().list()}),
   '/api/sbic/example': async () => ({hex: (await readFile(new URL('./core.mjs', import.meta.url))).toString('hex'), classification: 'Actual project source code; not blockchain data'}),
@@ -89,6 +105,7 @@ export const server = http.createServer(async (req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
     if (open && PRIVATE.test(path)) return json(res, 403, {error: 'This is turned off on a public site. Run your own copy of Spherica to use it.'});
     if (open && /^\/(api|v1)\//.test(path) && path !== '/api/health' && tooMany(req)) return json(res, 429, {error: 'Too many requests. Wait a minute and try again.'}, {'retry-after': '60'});
+    if (path === '/api/account' || path.startsWith('/api/account/')) { if (req.method === 'POST' && req.headers.origin && !sameOrigin(req)) return json(res, 403, {error: 'Cross-origin operation denied'}); return await account(req, res, path); }
     if (req.method === 'GET') {
       const f = own(files, path), g = own(GET, path);
       if (f) { res.writeHead(200, {'content-type': f[1], 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"}); return res.end(await readFile(new URL('./public/' + f[0], import.meta.url))); }
@@ -105,5 +122,5 @@ export const server = http.createServer(async (req, res) => {
 if (env.NODE_ENV !== 'test') {
   const port = Number(env.PORT || 8787);
   server.listen(port, env.HOST || '127.0.0.1', () => console.log(`Spherica: http://127.0.0.1:${port}${network === 'mainnet' ? '' : ` (${network})`}`));
-  if (!open) setInterval(() => watch.checkAll().catch(e => console.error('Watch: ' + safeError(e))), watchEvery * 1000), follow();
+  if (accounts) stream.set(accounts.addresses()); if (!open || accounts) setInterval(() => (accounts || watch).checkAll().catch(e => console.error('Watch: ' + safeError(e))), watchEvery * 1000); if (!open) follow();
 }
