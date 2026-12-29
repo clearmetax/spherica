@@ -89,3 +89,11 @@ Actual trainable S-BIC, worker/API/UI, model commitments, six-way held-out bench
 - A warning three days before a paid plan ends.
 - For developers page, a page for missing addresses, an icon, link previews, a skip link, and links to Solana Explorer.
 - The server answers monitors, sends unchanged pages only once, and stops cleanly.
+
+## 0.12.0
+- Says what a proposal does in plain words: who gets paid and how much, whose code is replaced, who gains control. Steps it does not know are named as unknown. Repeated steps are grouped so an unusual one cannot hide in a long batch.
+- Squads v4 members can approve, reject, cancel and run proposals from Spherica. Approving and running are refused if anything changed since the page read it.
+- Propose a payment in SOL or a token from a multisig, with a hold inside where the Hold program is available.
+- Proposals too big for the old transaction format use lookup tables.
+- Practice mode includes the real Squads program and can make a practice multisig. It now needs an internet connection to start.
+- Fixed: the diagram covered other parts of the front page.

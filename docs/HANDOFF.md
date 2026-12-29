@@ -2,13 +2,13 @@
 ## Start here (supersedes older status below)
 Read `CONCEPT.md` first. The product is now Radius and Hold; the earlier workspaces live at `/lab`.
 - **Working on live mainnet:** `/api/radius` (transactions, votes, programs, tokens, Squads multisigs, vaults and proposals), `/api/holder`, `/api/recheck`, `/api/watch`, and transaction decoding for legacy, v0 and v1.
-- **Compiled and validator tested:** `programs/hold`, `programs/agent-kernel` and `programs/vault`: 20 checks in `chain-tests/run.mjs`, 16 in `squads.mjs`, 14 in `platform.mjs`, on Agave 4.4.2. Rebuilding on a second machine gave byte-identical Hold and kernel files.
+- **Compiled and validator tested:** `programs/hold`, `programs/agent-kernel` and `programs/vault`: 20 checks in `chain-tests/run.mjs`, 19 in `squads.mjs`, 14 in `platform.mjs`, on Agave 4.4.2. Rebuilding on a second machine gave byte-identical Hold and kernel files.
 - **Lean checked:** all fourteen theorems in `lean/`. Repeat with `docker compose --profile proofs run --rm --build proofs`. They are models, not proofs about the compiled programs.
 - **On devnet:** all three programs, addresses in KNOWN_ISSUES.
 - **Not done:** nothing is audited or on mainnet. See KNOWN_ISSUES for the current gaps.
 - **Next:** the list at the end of `CONCEPT.md`.
 
-Code map additions: `lib/governance.mjs` Squads v3 and DAO votes, `lib/build.mjs` unsigned transactions, `lib/vault.mjs`, `lib/backing.mjs`, `lib/jupiter.mjs`, `lib/send.mjs` the last check before sending, `lib/passport.mjs`, `lib/atlas.mjs`, `lib/stream.mjs`, `lib/pay.mjs`, `public/wallet.js`, `public/review.js` the one sign-and-send path, `lib/squads.mjs` proposals and account access, `lib/watch.mjs` alerts, `sdk/mcp.mjs` tools for AI agents, `lib/tx.mjs` transaction codec, `lib/hold.mjs` seal (must match the Rust byte for byte), `lib/radius.mjs` the reading, `sdk/index.mjs`, `scripts/radius-study.mjs`, `public/` the new front page with `lab.*` holding the old one.
+Code map additions: `lib/act.mjs` voting, running and proposing, `lib/describe.mjs` steps in plain words, `lib/governance.mjs` Squads v3 and DAO votes, `lib/build.mjs` unsigned transactions, `lib/vault.mjs`, `lib/backing.mjs`, `lib/jupiter.mjs`, `lib/send.mjs` the last check before sending, `lib/passport.mjs`, `lib/atlas.mjs`, `lib/stream.mjs`, `lib/pay.mjs`, `public/wallet.js`, `public/review.js` the one sign-and-send path, `lib/squads.mjs` proposals and account access, `lib/watch.mjs` alerts, `sdk/mcp.mjs` tools for AI agents, `lib/tx.mjs` transaction codec, `lib/hold.mjs` seal (must match the Rust byte for byte), `lib/radius.mjs` the reading, `sdk/index.mjs`, `scripts/radius-study.mjs`, `public/` the new front page with `lab.*` holding the old one.
 
 # Earlier handoff, v0.3.0
 ## Product

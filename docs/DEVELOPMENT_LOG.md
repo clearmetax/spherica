@@ -37,3 +37,6 @@ Found on the way: Radius counted an all-zero upgrade key as a party, though nobo
 
 ## v0.11, 2026-12-29
 58/58 Node tests; validator checks 20/20, 16/16 and 14/14. Telegram was tested against a stand-in server, not the real one. Wallet memory was tested with a stand-in that follows the Wallet Standard.
+
+## v0.12, 2026-12-29
+60/60 Node tests; validator checks 20/20, 19/19 and 14/14. The full journey (make a multisig, propose, approve, run) was done in the browser in practice mode. Plain-word steps were checked on six live mainnet proposals. No proposal was voted on or run on mainnet.

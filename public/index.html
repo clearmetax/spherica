@@ -14,6 +14,7 @@
       <textarea id="input" rows="3" spellcheck="false" autocomplete="off" placeholder="Base64 transaction, or any address or signature"></textarea>
       <div class="row"><button class="main" id="go">Read it</button><button type="button" id="example">Use a recent Jupiter swap</button><label class="file">Open a passport<input type="file" id="open" accept="application/json,.json"></label></div>
     </form>
+    <div id="practiceteam" hidden><button type="button" id="maketeam">Make a practice multisig</button></div>
     <p id="status" role="status"></p>
     <div id="actions" hidden>
       <div class="row"><button class="main" id="again">Check it still holds</button><button type="button" id="watch">Watch it for me</button><button type="button" id="link">Copy a link to this</button><button type="button" id="save">Save a signed passport</button></div>
@@ -27,8 +28,11 @@
     </div>
   </section>
   <figure class="globe"><svg id="globe" viewBox="0 0 720 720" role="img" aria-labelledby="cap"></svg><figcaption id="cap">Your transaction is the centre. Each dot is a party that can change it. The closer the dot, the fewer signatures it takes.</figcaption></figure>
-  <section id="team" hidden><h2>Waiting for signatures</h2><p id="teaminfo"></p><ol id="waiting"></ol></section>
+  <section id="team" hidden><h2>Waiting for signatures</h2><p id="teaminfo"></p><ol id="waiting"></ol>
+    <div id="payment" hidden><h2>Propose a payment</h2><p class="hint">Creates a proposal to pay from this multisig’s vault. Nothing leaves until enough members approve it.</p>
+    <form id="pay"><label for="payto">Pay to</label><input id="payto" required autocomplete="off" placeholder="Wallet address"><div class="row"><span><label for="payamount">Amount</label><input id="payamount" required inputmode="decimal" autocomplete="off" placeholder="0.0"></span><span><label for="paytoken">In</label><select id="paytoken"><option value="">SOL</option><option value="usdc">USDC</option><option value="other">Another token</option></select></span></div><div id="othertoken" hidden><label for="paymint">Token address</label><input id="paymint" autocomplete="off"></div><button class="main">Prepare it</button><p class="status" role="status"></p></form></div></section>
   <section id="inside" hidden><h2>What the vault would run</h2><ol id="proposals"></ol></section>
+  <section id="review" class="review" hidden></section>
   <section id="parties" hidden><h2>Who they are</h2><ol id="list"></ol></section>
   <section id="rest" hidden><h2>What nobody can change</h2><p id="fixed"></p><h2>What this does not tell you</h2><ul id="limits"></ul></section>
   <section id="watching" hidden><h2>What you are watching</h2><p id="watchinfo"></p><ol id="watches"></ol><form id="account"><label for="accountkey">Watch any account for changes</label><input id="accountkey" required placeholder="Address"><div class="row"><button>Watch it</button></div></form><div class="row"><button type="button" id="watchnow">Check all now</button></div></section>

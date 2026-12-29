@@ -16,6 +16,7 @@ For regular use, put your own RPC address in `.env` as `SOLANA_RPC_URL`. The pub
 - **Signed passport:** save a reading as a file anyone with Spherica can check later.
 - **Build held transaction:** add the guard. Off until the Hold program is deployed and `SPHERICA_HOLD_PROGRAM` is set.
 - **Squads proposals:** see what a vote will really run before you sign it.
+- **Act on it:** members of a Squads multisig can approve, reject, cancel, run and propose payments.
 - **Watch it for me:** Spherica checks every five minutes while it is running and tells you what changed. For Slack or Discord alerts, set `SPHERICA_ALERT_WEBHOOK` in `.env`.
 - **Swap:** see who you are trusting before you trade. Routes come from Jupiter.
 - **Vaults:** put a token in, get shares. No owner and no way to change the rules. Practice mode only until the program is deployed.

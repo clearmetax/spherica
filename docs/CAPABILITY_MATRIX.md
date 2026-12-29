@@ -30,6 +30,7 @@ Status key: local = executable locally (not necessarily fully tested); live pend
 | Vault / wrapper / burn / revenue router | own program, 13 validator checks, no admin key | Outside review, legal review, deployment |
 | Staking, custom quote, liquidity bonding curves | proposed | Real integrations, costs, withdrawal and slippage tests |
 | Foresight transaction simulation | live pending | Real execution comparisons, trace/fee UX |
+| Squads proposals: explain, vote, run, propose payments | validator tested; explained live on mainnet | A real vote by a user, more programs explained |
 | Intent / atomic composition / wallet | Wallet Standard signing and checked sending; tested with a practice wallet, not yet with a real one | Try real wallets |
 | Jupiter, Raydium, Orca, Meteora, Sanctum, Jito | reached through Jupiter: live quotes and transactions read; no real swap sent | A real swap by a user |
 | Atlas / feature accounts | all upgrades and their state, live verified | Refresh the dated name list |

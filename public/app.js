@@ -1,4 +1,5 @@
-import {$, post, cut, plural, header, health, signAndSend, note, el} from './review.js';
+import {$, post, cut, plural, header, health, signAndSend, note, el, review, flow, toUnits, fromUnits} from './review.js';
+import {wallet} from './wallet.js';
 header();
 const NS = 'http://www.w3.org/2000/svg';
 let hosted = false, source = null, ready = null, reading = null, moved = new Set(), run = 0, holdProgram = null, watchSeconds = 300, alerts = false;
@@ -66,11 +67,20 @@ async function tryOut(id) { // approved proposals only: would it still run today
 function inside() {
   const list = reading.proposals || []; $('#inside').hidden = !list.length;
   $('#proposals').replaceChildren(...list.map(p => item(p.index ? `Proposal ${p.index}` : 'New proposal', [
-    p.kind === 'config' ? 'Changes the multisig itself. Runs no other program.' : p.calls.length ? `Runs ${p.calls.map(c => c.name || cut(c.address)).join(', ')}.` : p.governance ? 'It is a vote only. Nothing runs if it passes.' : 'Its contents could not be read.',
+    p.kind === 'config' ? 'Changes the multisig itself. Runs no other program.' : p.calls.length ? p.steps?.length ? p.steps[0] : `Runs ${p.calls.map(c => c.name || cut(c.address)).join(', ')}.` : p.governance ? 'It is a vote only. Nothing runs if it passes.' : 'Its contents could not be read.',
     p.governance ? 'This is a DAO vote. The DAO’s own page shows how it stands.' : p.index ? `Status: ${p.status}, ${votes(p)}${p.timelockSeconds ? `, then a ${delay(p.timelockSeconds)}` : ''}.` : 'It does not exist until this transaction lands.',
+    ...(p.steps || []).slice(1),
     ...(trials.get(p.proposal) ? [trials.get(p.proposal)] : []),
     ...(oldRules(p, p.threshold) ? [oldRules(p, p.threshold)] : []),
     ...(p.configAuthority ? ['One key can change who is in this multisig.'] : [])], `${p.governance ? 'Governance' : 'Multisig'} ${p.multisig}`)));
+  list.forEach((p, i) => { const can = !p.governance && p.timelockSeconds !== null && p.index && {active: ['approve', 'reject'], approved: p.kind === 'batch' ? ['cancel'] : ['run', 'cancel']}[p.status]; if (can) { const row = el('div', null, {className: 'row'}); for (const x of can) row.append(button({approve: 'Approve it', reject: 'Reject it', run: 'Run it', cancel: 'Vote to cancel it'}[x], () => vote(p, x))); $('#proposals').children[i].lastChild.append(row); } });
+}
+// Squads v4 members can act here. Approving or running is refused if anything changed since this page read it.
+async function vote(p, action) {
+  const box = $('#review'); box.hidden = false; box.replaceChildren(el('p', 'Preparing it.')); box.scrollIntoView({block: 'nearest'});
+  try { if (!wallet()) throw Error('Connect a wallet that belongs to this multisig, at the top of the page.'); if (['approve', 'run'].includes(action) && reading.unresolved.length) throw Error('Part of this proposal could not be read, so Spherica will not help approve or run it.');
+    const r = await post('/api/proposal/act', {proposal: p.proposal, member: wallet().address, action, evidence: reading.evidence}); await review(box, {transaction: r.transaction, lines: r.lines, after: async () => { trials.delete(p.proposal); await read(p.proposal); }}); }
+  catch (e) { box.replaceChildren(el('p', e.message, {className: 'bad'})); }
 }
 function team(r) {
   reading = r; moved = new Set(); for (const id of ['parties', 'rest', 'inside']) $('#' + id).hidden = true;
@@ -78,6 +88,7 @@ function team(r) {
   $('#lede').textContent = `It takes ${r.threshold} of ${r.voters} signers, with ${delay(r.timelockSeconds)}.${r.configAuthority ? ' One key can change who is in it.' : ''}`;
   $('#teaminfo').textContent = `Checked the last ${r.looked} of ${r.total} proposals. Read one to see who can change what it does.`;
   $('#waiting').replaceChildren(...r.open.map(p => { const li = item(`Proposal ${p.index}`, [`${p.status[0].toUpperCase() + p.status.slice(1)}, ${p.approvals} of ${r.threshold} approvals.`, ...(r.version !== 3 && oldRules(p, r.threshold) ? [oldRules(p, r.threshold)] : [])], p.proposal); li.lastChild.append(document.createElement('br'), button('Read it', () => { $('#input').value = p.proposal; scrollTo({top: 0}); read(p.proposal); })); return li; }));
+  $('#payment').hidden = r.version === 3; $('#review').hidden = true;
   $('#team').hidden = false; $('#actions').hidden = false; $('#again').hidden = true; $('#save').hidden = true; $('#guard').hidden = true; $('#sendbox').hidden = true; $('#nohold').hidden = true; $('#held').hidden = true;
   const shown = reading; reading = null; globe(); reading = shown;
 }
@@ -94,7 +105,7 @@ const show = () => { headline(); inside(); parties(); globe(); $('#team').hidden
   $('#nohold').hidden = !vote || reading.proposals.every(p => ['executed', 'rejected', 'cancelled'].includes(p.status)); $('#nohold').textContent = 'A hold can only go inside a proposal while it is being created. For this one, watch it and check again before you sign.'; };
 async function accept(r, id) {
   if (r.kind === 'multisig') { team(r); say(''); return; }
-  reading = r; moved = new Set(); $('#held').hidden = true; show(); say(''); tryOut(id);
+  reading = r; moved = new Set(); $('#held').hidden = true; if (!$('#review .good')) $('#review').hidden = true; show(); say(''); tryOut(id);
   for (const c of r.controllers.filter(c => c.type === 'pending')) {
     let h; try { h = await post('/api/holder', {address: c.address, via: c.via}); } catch { h = {type: 'program', signatures: null}; }
     if (id !== run) return; Object.assign(c, h); show();
@@ -137,3 +148,19 @@ health.then(h => { if (h.public) { $('#watching').hidden = true; $('#watch').hid
 globe();
 $('#link').onclick = async () => { try { await navigator.clipboard.writeText(location.href); say('Link copied.', 'good'); } catch { say(`Copy this link: ${location.href}`); } };
 const asked = new URLSearchParams(location.search).get('q'); if (asked && asked.length <= 90) { $('#input').value = asked; read(asked); }
+$('#paytoken').onchange = e => { $('#othertoken').hidden = e.target.value !== 'other'; };
+flow($('#pay'), $('#review'), async member => {
+  const pick = $('#paytoken').value, net = (await health).network, usdc = {mainnet: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', devnet: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU'}[net], mint = pick === 'usdc' ? usdc : pick === 'other' ? $('#paymint').value.trim() : null; if (pick && !mint) throw Error('Enter the token’s address.');
+  const d = mint ? pick === 'usdc' ? 6 : (await post('/api/token', {mint})).decimals : 9, amount = toUnits($('#payamount').value, d), to = $('#payto').value.trim(), r = await post('/api/proposal/pay', {multisig: reading.multisig, member, to, amount, ...(mint ? {mint} : {})}), team = reading.multisig;
+  return {transaction: r.transaction, holdSeconds: 604800, holdText: ' Put a hold inside: it fails if anything changes first, or after 7 days', lines: [`Create proposal ${r.index}: pay ${fromUnits(amount, r.decimals)} ${r.symbol} to ${to}.`, `The money comes from the vault, ${r.vault}.`, r.approves ? `This also counts as your approval. ${r.needs > 1 ? `It then needs ${r.needs - 1} more.` : 'That is enough approvals, so it can run right away.'}` : `It needs ${r.needs} approvals.`], after: async () => { $('#pay').reset(); $('#input').value = r.proposal; await read(r.proposal); }};
+});
+health.then(h => { $('#practiceteam').hidden = !h.practice; if (h.practice) $('#example').hidden = true; });
+$('#maketeam').onclick = async () => {
+  const b = $('#maketeam'); b.disabled = true;
+  try {
+    if (!wallet()) throw Error('Make a practice wallet first, at the top of the page.'); say('Making it.');
+    const m = await post('/api/practice/multisig', {owner: wallet().address});
+    if (!await signAndSend({transaction: m.transaction, evidence: {items: [], seal: ''}, box: $('#practiceteam'), say})) return;
+    $('#input').value = m.multisig; await read(m.multisig); say('Your practice multisig has 5 SOL of play money. Propose a payment below.', 'good');
+  } catch (e) { say(e.message, 'bad'); } finally { b.disabled = false; }
+};

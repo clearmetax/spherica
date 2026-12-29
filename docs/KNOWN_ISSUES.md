@@ -49,3 +49,9 @@ Open:
 - Only the 30 newest waiting proposals in a multisig are followed closely.
 - Team spaces are for Squads v4 only. Any member can change or delete the team's watches and alerts.
 - On the free public RPC, starting to watch a multisig takes about 10 seconds.
+
+## v0.12
+- Voting and running from Spherica is tested on a local validator, not on mainnet with a real wallet.
+- Batches cannot be run from Spherica, and tokens with transfer fees, hooks or confidential transfers cannot be proposed. Use the Squads app for those.
+- Payments come from the multisig's first vault only.
+- Steps are explained for the System, Token, Associated Token, Memo and program loader programs. Everything else is named and marked as unknown.

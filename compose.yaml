@@ -62,7 +62,7 @@ services:
     image: spherica-chain-tests
     build: {context: ., dockerfile: chain-tests/Dockerfile}
     security_opt: ["seccomp:unconfined"]
-    command: ["sh", "-c", "exec solana-test-validator --reset --quiet --ledger /tmp/ledger --bind-address $$(hostname -i) --bpf-program 6Jua9kSWY5YGJPTXzrNahhY11WSZbiUnpirLNfJuGLT4 artifacts/spherica_hold.so --upgradeable-program Cdi6mTs5fkeC2VfQMhMXY4gJb2UbhgfcjMrrtXXPauvj artifacts/spherica_vault.so 8RW7ajBdeJPBXk4bAQvkMUjmC9JwMdzAxew3jPSQE5rs --upgradeable-program Dk6nB8WC4ddciNcFh11gC31bLbyPm7xPfnxeHyq22EAy artifacts/spherica_agent_kernel.so 8RW7ajBdeJPBXk4bAQvkMUjmC9JwMdzAxew3jPSQE5rs"]
+    command: ["sh", "-c", "exec solana-test-validator --reset --quiet --ledger /tmp/ledger --bind-address $$(hostname -i) --url https://api.mainnet-beta.solana.com --clone-upgradeable-program SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf --clone BSTq9w3kZwNwpBXJEvTZz2G9ZTNyKBvoSeXMvwb4cNZr --bpf-program 6Jua9kSWY5YGJPTXzrNahhY11WSZbiUnpirLNfJuGLT4 artifacts/spherica_hold.so --upgradeable-program Cdi6mTs5fkeC2VfQMhMXY4gJb2UbhgfcjMrrtXXPauvj artifacts/spherica_vault.so 8RW7ajBdeJPBXk4bAQvkMUjmC9JwMdzAxew3jPSQE5rs --upgradeable-program Dk6nB8WC4ddciNcFh11gC31bLbyPm7xPfnxeHyq22EAy artifacts/spherica_agent_kernel.so 8RW7ajBdeJPBXk4bAQvkMUjmC9JwMdzAxew3jPSQE5rs"]
     healthcheck: {test: [CMD, solana, -u, "http://127.0.0.1:8899", block-height], interval: 3s, retries: 40}
   practice:
     profiles: [practice]

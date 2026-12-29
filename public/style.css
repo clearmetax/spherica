@@ -24,7 +24,7 @@ button:disabled{opacity:.5;cursor:wait}
 #status.bad{color:var(--moved);font-weight:600}#status.good{color:var(--held);font-weight:600}
 #guard{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
 #held{margin-top:14px;font-size:14px}
-.globe{margin:0;position:sticky;top:12px}
+.globe{margin:0}
 .globe svg{display:block;width:100%;height:auto;max-height:78vh;overflow:visible}
 figcaption{color:var(--mist);font-size:15px;max-width:52ch;margin:4px auto 0;text-align:center}
 #globe .ring{fill:none;stroke:var(--line)}#globe .ringname{fill:var(--mist);font-size:15px}
@@ -33,7 +33,7 @@ figcaption{color:var(--mist);font-size:15px;max-width:52ch;margin:4px auto 0;tex
 #globe text.who{fill:var(--sea);font-size:18px;font-weight:600;paint-order:stroke;stroke:var(--sky);stroke-width:5px}
 #globe .seal{opacity:0;fill:none;stroke:var(--held);stroke-width:7;stroke-dasharray:1;stroke-dashoffset:1}#globe .seal.shut{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .9s ease-out}#globe .seal.broken{opacity:1;stroke:var(--moved);stroke-dasharray:.21 .04;stroke-dashoffset:0}
 #parties,#rest,#team,#inside,#watching{margin-top:64px}
-#team,#inside,#watching{grid-column:1/-1}
+#team,#inside,#watching,#parties,#rest{grid-column:1/-1}
 .hint{color:var(--mist);max-width:52ch}
 #list,#waiting,#proposals,#watches{list-style:none;margin:0;padding:0}
 main ol li{display:grid;grid-template-columns:minmax(9em,12em) 1fr;gap:4px 24px;padding:16px 0;border-top:1px solid var(--line)}
@@ -43,7 +43,7 @@ main ol li.good strong{color:var(--held)}
 main ol button{padding:0 18px 0 0}
 main ol p{margin:0;overflow-wrap:anywhere}main ol small{color:var(--mist);font-size:15px;overflow-wrap:anywhere}
 #rest{padding-left:0}#rest p{margin:0 0 36px}#rest ul{margin:0;padding-left:1.1em}#rest li{margin-bottom:8px}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.globe{position:static;margin-top:28px}main ol li{grid-template-columns:1fr}h1{margin-top:8px}#globe text.who{font-size:26px}#globe .ringname{font-size:21px}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.globe{margin-top:28px}main ol li{grid-template-columns:1fr}h1{margin-top:8px}#globe text.who{font-size:26px}#globe .ringname{font-size:21px}}
 @media(prefers-reduced-motion:reduce){#globe *{transition:none!important}}
 header nav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;position:relative}
 #wallet{padding:0;font-weight:400;text-underline-offset:4px}#walletmenu{position:absolute;right:0;top:34px;z-index:5;background:var(--paper);border:1px solid var(--sea);padding:12px 16px;width:260px}#walletmenu button{display:block}#walletmenu p{margin:0;font-size:15px}
@@ -53,3 +53,7 @@ footer{display:flex;gap:24px;padding:24px clamp(20px,4vw,64px) 40px;color:var(--
 .skip{position:absolute;left:-999px}.skip:focus{left:20px;top:8px;background:var(--paper);padding:8px 14px;z-index:9}
 header nav a[aria-current]{text-decoration-thickness:3px}
 footer{flex-wrap:wrap}
+#pay{max-width:560px}#pay input{width:100%;font:inherit;color:inherit;background:var(--paper);border:0;border-bottom:2px solid var(--sea);padding:12px;margin-bottom:14px}#payment{margin-top:44px}
+.review{grid-column:1/-1;margin-top:44px;padding-top:22px;border-top:2px solid var(--sea)}.review ul{padding-left:1.1em}.review li{margin-bottom:6px;overflow-wrap:anywhere}
+.tick{display:flex;gap:10px;align-items:center}.tick input{width:20px;height:20px;margin:0}.status{min-height:1.5em;overflow-wrap:anywhere}.status.bad{color:var(--moved);font-weight:600}.status.good{color:var(--held);font-weight:600}
+#pay .row{align-items:flex-end}#pay select{padding:12px;margin-bottom:14px}

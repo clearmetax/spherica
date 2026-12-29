@@ -12,6 +12,7 @@ import {submit, outcome} from './lib/send.mjs';
 import {findTokens, swapTransaction} from './lib/jupiter.mjs';
 import {readVault, vaultPosition, vaultTransaction} from './lib/vault.mjs';
 import {trialRun} from './lib/trial.mjs';
+import {actOnProposal, proposePayment, practiceMultisig} from './lib/act.mjs';
 import {backing} from './lib/backing.mjs';
 import {upgrades} from './lib/atlas.mjs';
 import {gzipSync} from 'node:zlib';
@@ -89,8 +90,8 @@ const POST = {
   '/api/guard': ({transaction, evidence, deadlineSeconds}) => guard({transaction, evidence, deadlineSeconds}), '/api/send': ({transaction, reviewed, evidence, acceptAdded}) => submit({transaction, reviewed, evidence, acceptAdded: acceptAdded === true}), '/api/outcome': d => outcome(d.signature),
   '/api/watch/add': async d => follow(await watch.add(d)), '/api/watch/remove': d => follow(watch.remove(d.id)), '/api/watch/check': () => watch.checkAll(),
   '/api/passport/issue': async d => issuer.issue(await radius(d.input, true)), '/api/passport/verify': async d => ({...await verifyPassport(d.passport), mine: d.passport.issuer === issuer.address}),
-  '/api/tokens': d => findTokens(d.query), '/api/swap': d => swapTransaction(d), '/api/backing': d => backing(d.mint), '/api/trial': d => trialRun(d.proposal),
-  '/api/vault': d => d.owner ? vaultPosition(d) : readVault(d), '/api/vault/build': d => vaultTransaction(d), '/api/practice/airdrop': d => airdrop(d.address),
+  '/api/tokens': d => findTokens(d.query), '/api/swap': d => swapTransaction(d), '/api/backing': d => backing(d.mint), '/api/token': async d => { const {decimals} = (await analyzeAccount(address(d.mint))).decoded; if (decimals === undefined) throw Error('That is not a token'); return {decimals}; }, '/api/proposal/act': ({proposal, member, action, evidence}) => actOnProposal({proposal, member, action, evidence}), '/api/proposal/pay': ({multisig, member, to, amount, mint}) => proposePayment({multisig, member, to, amount, mint}), '/api/trial': d => trialRun(d.proposal),
+  '/api/vault': d => d.owner ? vaultPosition(d) : readVault(d), '/api/vault/build': d => vaultTransaction(d), '/api/practice/airdrop': d => airdrop(d.address), '/api/practice/multisig': async d => { if (!practice) throw Error('Only practice mode makes practice multisigs'); const m = await practiceMultisig(d.owner); await airdrop(m.treasury); await airdrop(m.vault); return m; },
   '/api/analyze': d => { const input = String(d.input || '').trim(), n = base58(input).length; if (n === 32) return analyzeAccount(input); if (n === 64) return analyzeTransaction(input); throw Error('Provide a Solana address or transaction signature'); },
   '/api/simulate': d => simulate(d.transaction), '/api/asset': d => asset(d.input), '/api/portfolio': d => portfolio(d.input), '/api/reserves': d => reserveAudit(d), '/api/history': d => history(d.input, d.limit), '/api/feature': d => featureStatus(d.input), '/api/capture': d => captureTransaction(d.input),
   '/api/lab': d => { const b = bytes(d.hex); return {fingerprint: fingerprint(b), prediction: predict(b)}; }, '/api/economics': d => economics(d),
