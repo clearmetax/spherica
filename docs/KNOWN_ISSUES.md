@@ -44,3 +44,8 @@ Open:
 ## v0.8
 - Public mode has been tested only on this computer, not behind a real proxy.
 - The review in this version was done by the same author as the code. It does not replace an outside review.
+
+## v0.10
+- Only the 30 newest waiting proposals in a multisig are followed closely.
+- Team spaces are for Squads v4 only. Any member can change or delete the team's watches and alerts.
+- On the free public RPC, starting to watch a multisig takes about 10 seconds.

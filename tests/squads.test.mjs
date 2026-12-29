@@ -44,7 +44,7 @@ test('watch reports a change once, records failures as failures, and spots new p
   const store = new WatchStore(dir, (...x) => down ? Promise.reject(Error('offline')) : rpc(...x), async x => sent.push(x));
   try {
     await store.add({name: 'vote', reading: await readTransaction({transaction: vote.transaction}, rpc)}); const team = await store.add({name: 'team', reading: await readAddress(M, rpc)});
-    assert.equal((await store.checkAll()).alerts.length, 0); head.writeBigUInt64LE(11n, 4); assert.match((await store.checkAll()).alerts[0].messages[0], /Associated Token changed/); assert.equal((await store.checkAll()).alerts.length, 0); assert.equal(sent.length, 1);
+    assert.equal((await store.checkAll()).alerts.length, 0); head.writeBigUInt64LE(11n, 4); assert.match((await store.checkAll()).alerts[0].messages[0], /Associated Token changed/); assert.equal((await store.checkAll()).alerts.length, 0); assert.equal(sent.length, 2); assert.match(sent.find(x => x.name === 'team').messages[0], /changed while proposal 66 is waiting/);
     down = true; await store.checkAll(); assert.ok(store.list().every(w => w.error)); down = false;
     a[M].data = Buffer.from(a[M].data); a[M].data.writeUInt16LE(1, 72); assert.match((await store.checkAll()).alerts[0].messages[0], /to 1 of/); assert.ok(store.list().every(w => !w.error));
     store.remove(team.id); assert.equal(store.list().length, 1); assert.throws(() => store.remove('../../x')); await assert.rejects(store.add({name: 'x', reading: {kind: 'radius', evidence: {items: []}}}), /nothing to watch/);

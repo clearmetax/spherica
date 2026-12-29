@@ -41,16 +41,16 @@ function tooMany(req) { const t = Date.now(), k = visitor(req), v = visits.get(k
 const accounts = hosted ? new Accounts(data('accounts/', env.SPHERICA_ACCOUNTS_DIR), {payTo: env.SPHERICA_PLAN_PAY_TO || null, price: Number(env.SPHERICA_PLAN_PRICE) || 99, ...(env.SPHERICA_USDC_MINT ? {mint: env.SPHERICA_USDC_MINT} : {})}) : null;
 const https = req => env.SPHERICA_TRUST_PROXY === '1' && req.headers['x-forwarded-proto'] === 'https', tokenOf = req => /(?:^|; )spherica=([0-9a-f]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
 const cookie = (req, token, seconds) => ({'set-cookie': `spherica=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${https(req) ? '; Secure' : ''}`});
-const MEMBER = {'/api/account/watch': (who, d) => refollow(accounts.watch(who, d)), '/api/account/unwatch': (who, d) => refollow(accounts.store(who).remove(d.id)), '/api/account/alerts': (who, d) => accounts.alerts(who, d.webhook), '/api/account/invoice': who => accounts.invoice(who), '/api/account/paid': (who, d) => accounts.settle(who, d.signature), '/api/account/forget': who => refollow(accounts.forget(who))};
+const MEMBER = {'/api/account/watch': (who, d) => refollow(accounts.watch(who, d)), '/api/account/unwatch': (who, d) => refollow(accounts.store(who).remove(d.id)), '/api/account/alerts': (who, d) => accounts.alerts(who, d.webhook), '/api/account/invoice': (space, d, who) => accounts.invoice(space, who), '/api/account/paid': (who, d) => accounts.settle(who, d.signature), '/api/account/forget': (space, d, who) => refollow(accounts.forget(space, who))};
 const refollow = async r => { r = await r; stream.set(accounts.addresses()); return r; };
 async function account(req, res, path) {
   if (!accounts) return json(res, 404, {error: 'This copy of Spherica has no accounts'}); const token = tokenOf(req), who = accounts.who(token);
-  if (req.method === 'GET') return path === '/api/account' ? json(res, 200, {signedIn: !!who, ...(who ? accounts.view(who) : {})}) : json(res, 404, {error: 'Not found'});
+  if (req.method === 'GET') return path === '/api/account' ? json(res, 200, who ? {signedIn: true, wallet: who, teams: accounts.get(who).teams || [], ...accounts.view(await accounts.space(who, new URL(req.url, 'http://x').searchParams.get('team')))} : {signedIn: false}) : json(res, 404, {error: 'Not found'});
   const d = await body(req);
   if (path === '/api/account/challenge') return json(res, 200, accounts.challenge(d.address, req.headers.host));
   if (path === '/api/account/signin') { const s = accounts.signIn(d); return json(res, 200, {ok: true}, cookie(req, s.token, s.seconds)); }
   if (path === '/api/account/signout') { accounts.signOut(token); return json(res, 200, {ok: true}, cookie(req, '', 0)); }
-  const act = own(MEMBER, path); if (!act) return json(res, 404, {error: 'Not found'}); if (!who) return json(res, 401, {error: 'Sign in first'}); return json(res, 200, await act(who, d));
+  const act = own(MEMBER, path); if (!act && !['/api/account/join', '/api/account/leave'].includes(path)) return json(res, 404, {error: 'Not found'}); if (!who) return json(res, 401, {error: 'Sign in first'}); if (path === '/api/account/join') return json(res, 200, await refollow(accounts.join(who, d.team))); if (path === '/api/account/leave') return json(res, 200, accounts.leave(who, d.team)); return json(res, 200, await act(await accounts.space(who, d.team), d, who));
 }
 const files = {'/': ['index.html', 'text/html'], '/swap': ['swap.html', 'text/html'], '/vaults': ['vaults.html', 'text/html'], '/lab': ['lab.html', 'text/html'], '/account': ['account.html', 'text/html'], '/how': ['how.html', 'text/html'], '/familjen.woff2': ['fonts/familjen.woff2', 'font/woff2'],
   ...Object.fromEntries(['app.js', 'lab.js', 'wallet.js', 'review.js', 'swap.js', 'vaults.js', 'account.js', 'how.js'].map(f => ['/' + f, [f, 'text/javascript']])), '/style.css': ['style.css', 'text/css'], '/lab.css': ['lab.css', 'text/css']};

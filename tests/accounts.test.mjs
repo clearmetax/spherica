@@ -22,3 +22,10 @@ test('a hosted copy keeps people apart', async () => {
     } finally { p.kill(); await new Promise(r => p.once('exit', r)); }
   }); await new Promise(r => rpc.close(r));
 });
+test('a team space is open to members only, and closes when they are removed on chain', () => temp(async dir => {
+  const {readFileSync} = await import('node:fs'), {SQUADS, squadsMembers} = await import('../lib/squads.mjs'), {base58} = await import('../core.mjs'), fx = JSON.parse(readFileSync(new URL('./fixtures/squads.json', import.meta.url))), M = fx.multisig, data = Buffer.from(fx.accounts[M].data, 'base64'), inside = squadsMembers(data), out = person().address;
+  const rpc = async (m, p) => { assert.equal(m, 'getMultipleAccounts'); return {context: {slot: 1}, value: p[0].map(k => k === M ? {owner: SQUADS, executable: false, space: data.length, data: [data.toString('base64'), 'base64']} : null)}; }, a = new Accounts(dir, {rpc});
+  assert.ok(inside.length >= 3); assert.equal(await a.space(inside[0], M), M); await assert.rejects(a.space(out, M), /not a member/); await assert.rejects(a.space(inside[0], out), /not a member/); assert.equal(await a.space(out, undefined), out); assert.equal(await a.space(out, out), out); await assert.rejects(a.join(out, M), /not a member/); await assert.rejects(a.join(out, out), /Enter the address/);
+  a.save({...a.get(M), webhook: 'https://discord.com/api/webhooks/1/a'}); a.sessions.set('x', {who: inside[0], until: Date.now() + 1e6}); a.forget(M, inside[0]); assert.equal(a.get(M).webhook, null); assert.equal(a.sessions.size, 1, 'clearing a team space signs nobody out');
+  const at = data.indexOf(Buffer.from(base58(inside[0]))); data.fill(9, at, at + 32); a.members.clear(); await assert.rejects(a.space(inside[0], M), /not a member/); assert.equal(await a.space(inside[1], M), M);
+}));

@@ -2,7 +2,7 @@
 ## Start here (supersedes older status below)
 Read `CONCEPT.md` first. The product is now Radius and Hold; the earlier workspaces live at `/lab`.
 - **Working on live mainnet:** `/api/radius` (transactions, votes, programs, tokens, Squads multisigs, vaults and proposals), `/api/holder`, `/api/recheck`, `/api/watch`, and transaction decoding for legacy, v0 and v1.
-- **Compiled and validator tested:** `programs/hold`, `programs/agent-kernel` and `programs/vault`: 20 checks in `chain-tests/run.mjs`, 15 in `squads.mjs`, 13 in `platform.mjs`, on Agave 4.4.2. Rebuilding on a second machine gave byte-identical Hold and kernel files.
+- **Compiled and validator tested:** `programs/hold`, `programs/agent-kernel` and `programs/vault`: 20 checks in `chain-tests/run.mjs`, 16 in `squads.mjs`, 14 in `platform.mjs`, on Agave 4.4.2. Rebuilding on a second machine gave byte-identical Hold and kernel files.
 - **Lean checked:** all fourteen theorems in `lean/`. Repeat with `docker compose --profile proofs run --rm --build proofs`. They are models, not proofs about the compiled programs.
 - **On devnet:** all three programs, addresses in KNOWN_ISSUES.
 - **Not done:** nothing is audited or on mainnet. See KNOWN_ISSUES for the current gaps.

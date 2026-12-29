@@ -24,7 +24,7 @@ export async function handle(m) {
   const reply = result => ({jsonrpc: '2.0', id: m.id, result}), fail = (code, message) => ({jsonrpc: '2.0', id: m.id ?? null, error: {code, message}});
   if (m?.jsonrpc !== '2.0' || typeof m.method !== 'string') return fail(-32600, 'Invalid request');
   if (m.id === undefined) return null; // notifications need no answer
-  if (m.method === 'initialize') return reply({protocolVersion: VERSIONS.includes(m.params?.protocolVersion) ? m.params.protocolVersion : VERSIONS[0], capabilities: {tools: {}}, serverInfo: {name: 'spherica', version: '0.9.0'}});
+  if (m.method === 'initialize') return reply({protocolVersion: VERSIONS.includes(m.params?.protocolVersion) ? m.params.protocolVersion : VERSIONS[0], capabilities: {tools: {}}, serverInfo: {name: 'spherica', version: '0.10.0'}});
   if (m.method === 'ping') return reply({});
   if (m.method === 'tools/list') return reply({tools: Object.entries(TOOLS).map(([name, t]) => ({name, description: t.description, inputSchema: {type: 'object', properties: t.input, required: t.required}, annotations: {readOnlyHint: true}}))});
   if (m.method !== 'tools/call') return fail(-32601, 'Method not found');

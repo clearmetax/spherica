@@ -84,7 +84,7 @@ function team(r) {
 async function watches() {
   const {watches: list} = await post('/api/watch'); $('#watching').hidden = false; $('#watchnow').hidden = !list.length; $('#watchinfo').textContent = list.length ? '' : 'Nothing yet. Read something above and choose “Watch it for me”, or add an account a protocol keeps its settings in.';
   $('#watches').replaceChildren(...list.map(w => {
-    const bad = w.moved?.length || w.changed || w.error, state = w.error ? `Last check failed: ${w.error}` : w.kind === 'account' ? (w.changed ? 'Its contents changed.' : 'Nothing has changed.') : w.kind === 'multisig' ? `${plural(w.open.length, 'proposal')} waiting.` : w.moved.length ? `Changed: ${w.moved.map(m => m.name || cut(m.subject)).join(', ')}.` : 'Nothing has changed.';
+    const bad = w.moved?.length || w.changed || w.error, state = w.error ? `Last check failed: ${w.error}` : w.kind === 'account' ? (w.changed ? 'Its contents changed.' : 'Nothing has changed.') : w.kind === 'multisig' ? `${plural(w.open.length, 'proposal')} waiting.${Object.entries(w.proposals || {}).filter(([, p]) => p.moved.length || p.replacedBefore.length).map(([i]) => ` Something changed under proposal ${i}.`).join('')}` : w.moved.length ? `Changed: ${w.moved.map(m => m.name || cut(m.subject)).join(', ')}.` : 'Nothing has changed.';
     const li = item(w.name, [state, ...w.events.slice(0, 5).map(e => `${new Date(e.at).toLocaleString()}: ${e.message}`)], `Last checked ${new Date(w.checkedAt).toLocaleString()}`, bad ? 'gone' : 'good');
     li.lastChild.append(document.createElement('br'), button('Stop watching', async () => { try { await post('/api/watch/remove', {id: w.id}); await watches(); } catch (e) { say(e.message, 'bad'); } })); return li;
   }));
@@ -102,7 +102,7 @@ async function accept(r, id) {
 }
 async function read(input) {
   const id = ++run; $('#go').disabled = $('#example').disabled = true; say('Reading from Solana mainnet.');
-  try { const r = await post('/api/radius', {input}); if (id === run) { source = input; $('#go').disabled = $('#example').disabled = false; await accept(r, id); } }
+  try { const r = await post('/api/radius', {input}); if (id === run) { source = input; history.replaceState(null, '', input.trim().length <= 90 ? `?q=${encodeURIComponent(input.trim())}` : location.pathname); $('#link').hidden = input.trim().length > 90; $('#go').disabled = $('#example').disabled = false; await accept(r, id); } }
   catch (e) { if (id === run) say(e.message, 'bad'); } finally { if (id === run) $('#go').disabled = $('#example').disabled = false; }
 }
 $('#form').onsubmit = e => { e.preventDefault(); read($('#input').value); };
@@ -135,3 +135,5 @@ $('#guard').onsubmit = async e => { e.preventDefault(); say('Building.'); try { 
 health.then(h => { ({holdProgram, watchSeconds, alerts} = h); }).catch(() => {});
 health.then(h => { if (h.public) { $('#watching').hidden = true; $('#watch').hidden = !h.hosted; hosted = h.hosted; return; } watches().catch(() => {}); setInterval(() => watches().catch(() => {}), 60000); });
 globe();
+$('#link').onclick = async () => { try { await navigator.clipboard.writeText(location.href); say('Link copied.', 'good'); } catch { say(`Copy this link: ${location.href}`); } };
+const asked = new URLSearchParams(location.search).get('q'); if (asked && asked.length <= 90) { $('#input').value = asked; read(asked); }

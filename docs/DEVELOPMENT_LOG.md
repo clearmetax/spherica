@@ -31,3 +31,6 @@ Found on the way: Radius counted an all-zero upgrade key as a party, though nobo
 
 ## v0.8, 2026-12-28
 47/47 Node tests, 20/20, 14/14 and 13/13 validator checks. `tests/attack.test.mjs` plays 3,000 random vault games with a thief, sends 20,000 random inputs to the decoders and attacks a public copy. Contrast, labels and heading order checked on the front page; labels and phone overflow on every Lab tool. On-chain programs unchanged since the devnet upload.
+
+## v0.10, 2026-12-29
+52/52 Node tests; validator checks 20/20, 16/16 and 14/14. The full life of a watched proposal (opened, approved, code replaced underneath, run) is tested on the validator, each reported once. Read live from three mainnet multisigs with 16 waiting proposals. Joining a team space as a real member is tested with a captured multisig, not with a real wallet.

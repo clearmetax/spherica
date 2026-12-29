@@ -4,9 +4,10 @@
 <main><div class="intro"><h1>Your account</h1><p id="lede">Spherica can watch your multisig and the programs it depends on, and tell your team when something changes.</p></div>
 <section id="out" hidden><p>Your wallet is your login. Signing in proves the wallet is yours. It moves nothing and costs nothing.</p><button id="signin" class="main">Sign in with my wallet</button><p class="status" role="status"></p></section>
 <div id="in" hidden>
-<section><h2>What you are watching</h2><p id="count"></p><ol id="watches"></ol>
+<section><h2>Whose space is this?</h2><p>Your multisig can share one space. Every member sees the same watches and alerts, and someone removed from the multisig loses access here too.</p><label>Showing<select id="space"></select></label><form id="join"><label>Open a space for a Squads multisig you belong to<input id="team" required placeholder="Multisig address"></label><div class="row"><button>Open it</button><button type="button" id="leaveteam" class="link">Remove this space from my list</button></div><p class="status" role="status"></p></form></section>
+<section><h2>Watching</h2><p id="count"></p><ol id="watches"></ol>
 <form id="add"><label>Watch something new<input id="what" required placeholder="Squads multisig, program, token or proposal"></label><button>Watch it</button><p class="status" role="status"></p></form></section>
 <section><h2>Alerts</h2><p id="alertstate"></p><form id="alerts"><label>Discord or Slack webhook address<input id="hook" type="url" required placeholder="https://discord.com/api/webhooks/"></label><div class="row"><button>Save and send a test</button><button type="button" id="nohook" class="link">Turn alerts off</button></div><p class="status" role="status"></p></form></section>
 <section id="plan" hidden><h2>Plan</h2><p id="planstate"></p><form id="pay"><button class="main">Pay for 30 days</button><p class="status" role="status"></p></form><section id="review" hidden></section></section>
-<section><h2>Leave</h2><div class="row"><button id="signout">Sign out</button><button id="forget" class="link">Delete my watches and alerts</button></div><p id="leave" class="status" role="status"></p></section>
+<section><h2>Leave</h2><div class="row"><button id="signout">Sign out</button><button id="forget" class="link">Delete these watches and alerts</button></div><p id="leave" class="status" role="status"></p></section>
 </div></main><script type="module" src="/account.js"></script></body></html>

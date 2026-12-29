@@ -74,3 +74,9 @@ Actual trainable S-BIC, worker/API/UI, model commitments, six-way held-out bench
 - Hosted mode: wallet sign-in, private watches and Discord or Slack alerts for each account, optional paid plan in USDC checked on chain.
 - Account and How it works pages. Fly.io setup in `docs/HOSTING.md`. Automatic tests on GitHub.
 - Fixed: a visitor could fake their address to dodge the request limit.
+
+## 0.10.0
+- Watching a multisig now follows the code and token rules under every waiting proposal. Before, it only noticed new proposals.
+- Team spaces: members of a Squads multisig share watches and alerts. Membership is read from the chain, so removing someone there removes them here within a minute.
+- Links to a reading: `/?q=<address or signature>`.
+- Requests to the RPC are paced, and a busy server is waited for.

@@ -8,7 +8,7 @@ Status key: local = executable locally (not necessarily fully tested); live pend
 | **Hold program** | compiled, validator tested, also inside Squads v4 proposals built by the app | Outside review, deployment without upgrade authority |
 | Transaction codec: legacy, v0, v1 | tested on 565 real transactions | Ongoing format changes |
 | Docker and one-click start | tested on Windows 11 and Linux, with and without Docker | Production hosting |
-| Watch: local alerts, optional webhook | live reads verified; changes tested with scripted data | Hosted version after customer conversations |
+| Watch: alerts, waiting proposals, team spaces | tested on a validator from opening to execution; read live on mainnet; hosted version built, not online | Put it online, a real Discord or Slack alert |
 | Unified site / Windows start | Radius, Swap, Vaults and Lab in one site; tested on Windows | Accessibility review, hosting |
 | Vision accounts and transactions | live pending | Real finalized RPC observations, provider failure testing |
 | Token-2022, program data, authorities | partial decoder/live pending | Version-pinned full layout coverage, raw mainnet fixtures |

@@ -146,6 +146,13 @@ try {
     fine(await send([squads('proposal_activate', [R(multisig), SW(me), W(proposalPda(i))])], payer)); const r = await readTransaction({transaction: vote(i)}, rpc);
     assert.equal(r.unresolved.length, 0, JSON.stringify(r.unresolved)); assert.equal(r.proposals[0].kind, 'batch'); assert.deepEqual(r.proposals[0].calls.map(c => c.address), [kernel.address, SYSTEM]); assert.equal(r.radius, 1); check('a vote on a batch shows everything the batch would run'); }
 
+  // Watching a whole multisig: opened, approved, code replaced underneath, run.
+  { const {WatchStore} = await import('../lib/watch.mjs'), store = new WatchStore(join(dir, 'w'), rpc), hear = async () => (await store.checkAll()).alerts.flatMap(a => a.messages); await store.add({name: 'team', reading: await readAddress(multisig, rpc)}); assert.deepEqual(await hear(), []);
+    const i = ++index, ixs = [note(s)]; fine(await send(createIxs(i, ixs, payer.address), payer)); const opened = await hear(); assert.equal(opened.length, 1); assert.match(opened[0], new RegExp(`Proposal ${i} was opened\\. It runs .*1 party can change`));
+    fine(await send([approveIx(i, payer.address)], payer)); assert.deepEqual(await hear(), []); fine(await send([approveIx(i, second.address)], second)); assert.match((await hear()).join(), new RegExp(`Proposal ${i} has enough approvals and can run now`));
+    execFileSync('solana', ['program', 'deploy', '--url', URL_, '--keypair', join(dir, 'payer.json'), '--program-id', join(dir, 'kernel.json'), so('spherica_agent_kernel.so')], {stdio: 'pipe'}); await sleep(1500); const warned = await hear(); assert.ok(warned.some(m => m.includes(`changed while proposal ${i} is waiting`)), JSON.stringify(warned)); assert.deepEqual(await hear(), []);
+    fine(await execute({i, ixs})); s = await state(); assert.deepEqual(await hear(), [`Proposal ${i} was executed.`]); check('watching a multisig reports a proposal opened, approved, changed underneath and run, each once'); }
+
   // Approve under 2 of 3, raise the bar to 3 of 3, then run the old approval. A second one is approved by nobody new and must not run.
   { const me = payer.address, old = await propose([note(s)]), half = ++index; fine(await send(createIxs(half, [note(s)], me), payer)); fine(await send([approveIx(half, me)], payer));
     const i = ++index; fine(await send([squads('config_transaction_create', [W(multisig), W(txPda(i)), S(me), SW(me), R(SYSTEM)], u32(1), u8(2), u16(3), NONE), squads('proposal_create', [R(multisig), W(proposalPda(i)), S(me), SW(me), R(SYSTEM)], u64(i), u8(0)), approveIx(i, me)], payer)); fine(await send([approveIx(i, second.address)], second));
