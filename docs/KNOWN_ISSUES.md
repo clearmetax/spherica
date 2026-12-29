@@ -24,7 +24,7 @@ Open:
 - Once an old proposal is closed on chain, votes on it can no longer be read and are reported as such.
 - Watch runs only while Spherica is running. It follows code, token rules and Squads v4 rules, not protocol settings.
 - The public RPC refuses "Who holds a token" with a rate limit. It needs your own endpoint, and was not confirmed here.
-- Webhook delivery is tested against a local server, not with a real Slack or Discord address.
+- Discord, Slack and Telegram delivery are tested against local servers, not the real services.
 
 ## v0.7
 - Vaults and on-chain agents need deployed programs, so on mainnet their buttons are off. Use practice mode.

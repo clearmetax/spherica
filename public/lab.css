@@ -33,3 +33,7 @@ header nav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;positio
 #picks button{display:block;text-align:left}#layers{padding-left:1.2em}#layers li{margin-bottom:14px}#layers p{margin:2px 0}
 #vault dl{margin-bottom:26px}
 footer{display:flex;gap:24px;padding:24px clamp(20px,4vw,64px) 40px;color:var(--mist)}
+.skip{position:absolute;left:-999px}.skip:focus{left:20px;top:8px;background:var(--paper);padding:8px 14px;z-index:9}
+header nav a[aria-current]{text-decoration-thickness:3px}
+footer{flex-wrap:wrap}
+main>section{margin-bottom:44px}

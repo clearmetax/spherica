@@ -80,3 +80,12 @@ Actual trainable S-BIC, worker/API/UI, model commitments, six-way held-out bench
 - Team spaces: members of a Squads multisig share watches and alerts. Membership is read from the chain, so removing someone there removes them here within a minute.
 - Links to a reading: `/?q=<address or signature>`.
 - Requests to the RPC are paced, and a busy server is waited for.
+
+## 0.11.0
+- Alerts that cannot be delivered are kept and sent again. Before, they were lost.
+- One damaged account or watch file no longer stops everyone else's alerts.
+- Telegram alerts for a private chat or a group.
+- Your wallet stays connected between pages, and can be disconnected.
+- A warning three days before a paid plan ends.
+- For developers page, a page for missing addresses, an icon, link previews, a skip link, and links to Solana Explorer.
+- The server answers monitors, sends unchanged pages only once, and stops cleanly.

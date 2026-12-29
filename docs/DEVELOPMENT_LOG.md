@@ -34,3 +34,6 @@ Found on the way: Radius counted an all-zero upgrade key as a party, though nobo
 
 ## v0.10, 2026-12-29
 52/52 Node tests; validator checks 20/20, 16/16 and 14/14. The full life of a watched proposal (opened, approved, code replaced underneath, run) is tested on the validator, each reported once. Read live from three mainnet multisigs with 16 waiting proposals. Joining a team space as a real member is tested with a captured multisig, not with a real wallet.
+
+## v0.11, 2026-12-29
+58/58 Node tests; validator checks 20/20, 16/16 and 14/14. Telegram was tested against a stand-in server, not the real one. Wallet memory was tested with a stand-in that follows the Wallet Standard.

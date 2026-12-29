@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Spherica for developers</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="description" content="Use Spherica from your own software or AI agent."><link rel="stylesheet" href="/lab.css"></head>
+<body><a class="skip" href="#main">Skip to the page</a><header><a class="brand" href="/">Spherica</a><nav><a href="/">Radius</a><a href="/swap">Swap</a><a href="/vaults">Vaults</a><a href="/lab">Lab</a></nav></header>
+<main id="main"><div class="intro"><h1>Use Spherica in your own software</h1><p>Check a transaction before your wallet, bot or AI agent approves it. Nothing here signs, sends or holds money.</p></div>
+<section><h2>Over the web</h2><p id="terms">Send JSON with POST. You need no key.</p>
+<pre>curl -X POST <span class="site"></span>/v1/read -d '{"input": "ADDRESS, SIGNATURE OR BASE64 TRANSACTION"}'</pre>
+<dl><dt>/v1/read</dt><dd>Send <code>input</code>. Tells you who can change it.</dd><dt>/v1/recheck</dt><dd>Send <code>evidence</code> from an earlier read. Tells you whether it still holds, and what moved.</dd><dt>/v1/proposals</dt><dd>Send <code>multisig</code>. Lists Squads v4 proposals that are waiting.</dd><dt>/v1/backing</dt><dd>Send <code>mint</code>. Shows what stands behind a token.</dd></dl></section>
+<section><h2>Reading the answer</h2><dl><dt>radius</dt><dd>How many separate parties can change it.</dd><dt>controllers</dt><dd>Who they are, what each can change, and how many signatures it takes.</dd><dt>unresolved</dt><dd>What could not be read. <strong>If this is not empty, the radius is only a minimum. Do not treat it as safe.</strong></dd><dt>evidence</dt><dd>Keep this. Send it to /v1/recheck just before you sign or send.</dd></dl><p>Errors come back as <code>{"error": "..."}</code>. Status 429 means wait a minute.</p></section>
+<section><h2>AI agents</h2><p>Spherica is also an MCP server with five tools: read, recheck, proposals, backing and guard. It runs on your own computer. Get <a href="https://github.com/clearmetax/spherica">the code</a>, then run this in its folder:</p><pre>claude mcp add spherica -- node sdk/mcp.mjs</pre></section>
+<section><h2>JavaScript</h2><p>From the same folder, with Node.js 22 or newer:</p><pre>import {createSpherica} from './sdk/index.mjs';
+const s = createSpherica({rpcUrl: process.env.SOLANA_RPC_URL});
+const reading = await s.read({transaction});
+const {holds, moved} = await s.recheck(reading.evidence);</pre></section></main>
+<script type="module" src="/how.js"></script></body></html>

@@ -1,8 +1,8 @@
-import {$, post, cut, plural, header, health, signAndSend} from './review.js';
+import {$, post, cut, plural, header, health, signAndSend, note, el} from './review.js';
 header();
 const NS = 'http://www.w3.org/2000/svg';
 let hosted = false, source = null, ready = null, reading = null, moved = new Set(), run = 0, holdProgram = null, watchSeconds = 300, alerts = false;
-const say = (t, tone = '') => { $('#status').textContent = t; $('#status').className = tone; };
+const say = (t, tone, href) => note($('#status'), t, tone, href);
 const ago = d => d === null || d === undefined ? 'at an unknown date' : d < 1 / 24 ? 'in the last hour' : d < 1 ? `${plural(Math.round(d * 24), 'hour')} ago` : `${plural(Math.round(d), 'day')} ago`;
 const delay = s => !s ? 'no delay' : s >= 86400 ? `${plural(Math.round(s / 86400), 'day')} delay` : s >= 3600 ? `${plural(Math.round(s / 3600), 'hour')} delay` : `${plural(Math.round(s / 60), 'minute')} delay`;
 const holder = c => c.type === 'key' ? 'One key' : c.type === 'multisig' ? (c.configAuthority ? `${c.threshold} of ${c.voters}, but one key can edit the group` : `${c.threshold} of ${c.voters} signers, ${delay(c.timelockSeconds)}`) : c.type === 'pending' ? 'Looking up who holds it' : 'A program we could not trace';
@@ -44,7 +44,7 @@ function parties() {
     const s = document.createElement('strong'); s.textContent = holder(c);
     const d = document.createElement('div');
     for (const x of c.controls) { const p = document.createElement('p'); const by = x.name || cut(x.address); p.textContent = x.kind === 'code' ? `Can replace ${by}. Last replaced ${ago(x.ageDays)}.` : `Can ${x.can} for ${by}.`; if (moved.has(x.address)) p.textContent += ' Changed since you read it.'; p.title = x.address; d.append(p); }
-    const m = document.createElement('small'); m.textContent = c.address; d.append(m); li.append(s, d); return li;
+    const m = document.createElement('small'); if (c.multisig) m.append('Multisig ', el('a', c.multisig, {href: `/?q=${c.multisig}`})); else m.textContent = c.address; d.append(m); li.append(s, d); return li;
   }));
   $('#parties').hidden = !reading.controllers.length; $('#rest').hidden = false;
   const names = reading.fixed.map(x => x.name || cut(x.address)), net = reading.network.map(x => x.name || cut(x.address));
